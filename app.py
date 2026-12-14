@@ -583,6 +583,15 @@ def _restore_background_services():
     except Exception as e:
         print(f"[monitor] 自动启动策略监控失败: {type(e).__name__}: {e}")
 
+    # 新闻流量监测调度（热点同步 / 预警生成 / 深度分析）
+    try:
+        from news_flow_scheduler import news_flow_scheduler
+        if not news_flow_scheduler.running:
+            news_flow_scheduler.start()
+            started.append("新闻流量调度")
+    except Exception as e:
+        print(f"[monitor] 自动启动新闻流量调度失败: {type(e).__name__}: {e}")
+
     # 定时调度：仅在用户界面里启用过（配置持久化在应用数据目录）时才恢复
     try:
         scheduler = monitor_service.get_scheduler()

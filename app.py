@@ -361,6 +361,36 @@ def show_logs_panel():
                 st.caption(f"读取失败：{e}")
 
 
+@st.cache_resource
+def _restore_background_services():
+    """应用进程启动时自动恢复后台服务。
+
+    Streamlit 每次交互都会从头执行脚本，用 cache_resource 保证整个进程只执行一次：
+    这样开机/重启后监测服务、定时调度会自动恢复，而用户手动停止后不会被反复拉起。
+    """
+    started = []
+    try:
+        from monitor_db import monitor_db
+        if monitor_db.get_monitored_stocks() and not monitor_service.running:
+            monitor_service.start_monitoring()
+            started.append("监测服务")
+    except Exception as e:
+        print(f"[monitor] 自动启动监测服务失败: {type(e).__name__}: {e}")
+
+    # 定时调度：仅在用户界面里启用过（配置持久化在应用数据目录）时才恢复
+    try:
+        scheduler = monitor_service.get_scheduler()
+        if scheduler and scheduler.config.get("enabled") and not scheduler.running:
+            scheduler.start_scheduler()
+            started.append("定时调度")
+    except Exception as e:
+        print(f"[monitor] 自动启动定时调度失败: {type(e).__name__}: {e}")
+
+    if started:
+        print(f"[monitor] 启动时自动恢复: {'、'.join(started)}")
+    return started
+
+
 def main():
     # 顶部标题栏
     st.markdown("""
@@ -372,6 +402,9 @@ def main():
 
     # 启动配置自检：缺 Key/Cookie 直接提示，避免点分析才报错
     show_config_self_check()
+
+    # 自动恢复后台服务（监测服务 / 定时调度），整进程只执行一次
+    _restore_background_services()
 
     # 学习资源展示
     st.info("📺 **新手必看干货**：为了在股市长久生存，建议您观看 👉 [股票知识讲解合集](https://www.bilibili.com/video/BV1Y2FGzzEeS/) 和 [投资认知提升合集](https://www.bilibili.com/video/BV1ugBMBAEbW) 👈，相信会对您有很大帮助！")

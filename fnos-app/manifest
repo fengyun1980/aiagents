@@ -1,5 +1,5 @@
 appname=agentsstock
-version=1.0.7
+version=1.0.8
 display_name=AI 智能体股票分析
 desc=复合多 AI 智能体股票团队分析系统。技术面、基本面、资金面、风险管理、市场情绪、新闻六位 AI 分析师独立出报告，再由团队讨论会形成最终投资决策。<br><br>· 需要自备 DeepSeek / OrcaRouter / NVIDIA NIM 任一 API Key<br>· 首次安装会联网下载 Python 依赖，耗时较长<br>· 原生进程应用，不依赖 Docker<br>· 分析结果仅作参考，不构成投资建议
 source=thirdparty
@@ -21,4 +21,4 @@ ctl_stop=true
 desktop_uidir=ui
 desktop_applaunchname=agentsstock.main
 
-changelog=修复系统无 Node.js 时问财选股全部失败：自动改走 Chromium 引擎，安装时补装 Chromium 并增加国内镜像回退
+changelog=应用启动（含 NAS 重启）后自动恢复实时监测服务与已启用的定时调度，无需手动点启动

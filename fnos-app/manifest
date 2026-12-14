@@ -1,5 +1,5 @@
 appname=agentsstock
-version=1.1.6
+version=1.1.7
 display_name=AI 智能体股票分析
 desc=复合多 AI 智能体股票团队分析系统。技术面、基本面、资金面、风险管理、市场情绪、新闻六位 AI 分析师独立出报告，再由团队讨论会形成最终投资决策。<br><br>· 需要自备 DeepSeek / OrcaRouter / NVIDIA NIM 任一 API Key<br>· 首次安装会联网下载 Python 依赖，耗时较长<br>· 原生进程应用，不依赖 Docker<br>· 分析结果仅作参考，不构成投资建议
 source=thirdparty
@@ -21,4 +21,4 @@ ctl_stop=true
 desktop_uidir=ui
 desktop_applaunchname=agentsstock.main
 
-changelog=MiniQMT 改为真接入：应用通过 HTTP 调用 Windows 桥接服务（随包提供 miniqmt_bridge.py）实现账户/持仓/委托查询与下单
+changelog=MiniQMT 桥接增加 Windows 一键部署：windows/miniqmt_bridge.py 支持 --setup 配置向导与自动探测 QMT 目录，附 start_miniqmt_bridge.bat

@@ -3,32 +3,98 @@
 """
 MiniQMT 桥接服务（在 Windows 上运行）
 
-用途：飞牛上的股票分析应用运行在 Linux，无法加载 xtquant；本脚本跑在装了 QMT
-的 Windows 机器上，把 xtquant 的「账户 / 持仓 / 委托」封装成 HTTP 接口，
-由 NAS 端的 miniqmt_interface.py 调用。
+飞牛上的股票分析应用跑在 Linux，无法加载 xtquant。本脚本跑在装了 QMT 的
+Windows 机器上，把 xtquant 的「账户 / 持仓 / 委托」封装成 HTTP 接口，
+由 NAS 端 miniqmt_interface.py 调用。
 
-依赖：Windows + QMT（券商版，已开通 miniQMT 权限）+ Python 3.9+
-      pip install xtquant  （或使用 QMT 安装目录自带的 xtquant）
+首次运行：
+    python miniqmt_bridge.py --setup      # 交互式填写账号与 QMT 目录，生成 bridge_config.json
+    python miniqmt_bridge.py              # 启动服务，默认 0.0.0.0:58610
 
-用法：
-    1. 修改下面的 ACCOUNT_ID、USERDATA_MINI（QMT「极简模式」的 userdata_mini 目录）；
-    2. python miniqmt_bridge.py
-    3. 浏览器打开 http://127.0.0.1:58610/health 自检；
-    4. NAS 端「环境配置 → MiniQMT」填写本机 IP 与端口 58610。
+也可以直接双击同目录下的 start_miniqmt_bridge.bat（会检查依赖、放行端口、启动服务）。
 
-安全提示：接口无鉴权，请只在可信内网运行，勿暴露到公网。
+安全提示：接口无鉴权，只应在可信内网运行，切勿映射到公网。
 """
 
+import glob
 import json
+import os
+import sys
 import threading
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-# ======== 需要按实际情况修改 ========
-ACCOUNT_ID = "你的资金账号"
-USERDATA_MINI = r"C:\国金QMT交易端\userdata_mini"
-PORT = 58610
-# ===================================
+CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bridge_config.json")
+DEFAULT_CONFIG = {"account_id": "", "userdata_mini": "", "port": 58610}
+
+
+def load_config():
+    cfg = dict(DEFAULT_CONFIG)
+    if os.path.exists(CONFIG_FILE):
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                cfg.update(json.load(f) or {})
+        except Exception as exc:
+            print(f"[!] 读取 {CONFIG_FILE} 失败：{exc}")
+    env_account = os.getenv("MINIQMT_ACCOUNT_ID")
+    env_userdata = os.getenv("MINIQMT_USERDATA")
+    env_port = os.getenv("MINIQMT_BRIDGE_PORT")
+    if env_account:
+        cfg["account_id"] = env_account
+    if env_userdata:
+        cfg["userdata_mini"] = env_userdata
+    if env_port:
+        cfg["port"] = int(env_port)
+    return cfg
+
+
+def detect_userdata():
+    """在常见位置找 QMT 的 userdata_mini 目录，找不到返回空串。"""
+    patterns = [
+        r"C:\*\userdata_mini",
+        r"C:\*\*\userdata_mini",
+        r"D:\*\userdata_mini",
+        r"D:\*\*\userdata_mini",
+        r"C:\*\*\*\userdata_mini",
+        r"D:\*\*\*\userdata_mini",
+    ]
+    for pattern in patterns:
+        for path in glob.glob(pattern):
+            if os.path.isdir(path):
+                return path
+    return ""
+
+
+def run_setup():
+    cfg = load_config()
+    print("=" * 56)
+    print(" MiniQMT 桥接服务配置")
+    print("=" * 56)
+
+    account = input(f"资金账号 [{cfg['account_id']}]: ").strip() or cfg["account_id"]
+
+    guess = cfg["userdata_mini"] or detect_userdata()
+    if guess:
+        print(f"已自动找到 userdata_mini: {guess}")
+    userdata = input(f"userdata_mini 目录 [{guess}]: ").strip() or guess
+
+    port_text = input(f"监听端口 [{cfg['port']}]: ").strip()
+    cfg.update({
+        "account_id": account,
+        "userdata_mini": userdata.replace('"', ""),
+        "port": int(port_text) if port_text.isdigit() else cfg["port"],
+    })
+
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+    print(f"\n[√] 已写入 {CONFIG_FILE}")
+    print("    下一步：启动服务，并在 NAS 端「环境配置 → MiniQMT」填写本机 IP 与端口\n")
+
+
+CONFIG = load_config()
+ACCOUNT_ID = CONFIG["account_id"]
+USERDATA_MINI = CONFIG["userdata_mini"]
+PORT = int(CONFIG["port"])
 
 try:
     from xtquant import xtconstant
@@ -50,6 +116,8 @@ def get_trader():
     global _trader, _account
     if not XTQUANT_AVAILABLE:
         raise RuntimeError(f"xtquant 未安装或导入失败: {XTQUANT_IMPORT_ERROR}")
+    if not USERDATA_MINI or not os.path.isdir(USERDATA_MINI):
+        raise RuntimeError(f"userdata_mini 目录不存在：{USERDATA_MINI}，请运行 --setup 重新配置")
     if _trader is not None:
         return _trader
 
@@ -75,6 +143,7 @@ def handle_health(_payload):
         "ok": True,
         "account_id": ACCOUNT_ID,
         "xtquant": XTQUANT_AVAILABLE,
+        "userdata_mini": USERDATA_MINI,
         "time": datetime.now().isoformat(timespec="seconds"),
     }
 
@@ -124,7 +193,6 @@ def handle_order(payload):
     trader = get_trader()
     action = str(payload.get("action", "buy")).lower()
     side = xtconstant.STOCK_BUY if action == "buy" else xtconstant.STOCK_SELL
-    price_type = xtconstant.FIX_PRICE
     price = float(payload.get("price") or 0)
 
     with _lock:
@@ -133,7 +201,7 @@ def handle_order(payload):
             payload["symbol"],
             side,
             int(payload["quantity"]),
-            price_type,
+            xtconstant.FIX_PRICE,
             price,
         )
     if order_id is None or int(order_id) <= 0:
@@ -193,7 +261,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if "--setup" in sys.argv:
+        run_setup()
+        sys.exit(0)
+
     print(f"MiniQMT 桥接服务启动: http://0.0.0.0:{PORT}")
-    print(f"xtquant 可用: {XTQUANT_AVAILABLE}  account={ACCOUNT_ID}")
-    print(f"userdata_mini: {USERDATA_MINI}")
+    print(f"xtquant 可用: {XTQUANT_AVAILABLE}  account={ACCOUNT_ID or '(未配置)'}")
+    print(f"userdata_mini: {USERDATA_MINI or '(未配置)'}")
+    print("提示：先运行 --setup 完成配置；用浏览器访问 /health 自检")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

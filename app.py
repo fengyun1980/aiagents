@@ -2836,7 +2836,8 @@ def display_config_manager():
         st.info(
             "**接入方式：飞牛只做调用端，交易在 Windows 上执行。**\n\n"
             "1. 在一台 Windows 机器上安装 QMT（券商版，开通 miniQMT 权限）并登录；\n"
-            "2. 在同一台机器运行桥接服务 `miniqmt_bridge.py`（随包提供，默认监听 58610）；\n"
+            "2. 在同一台机器运行桥接服务（应用目录 `windows/` 下的 miniqmt_bridge.py，"
+            "先 `python miniqmt_bridge.py --setup` 填账号与 QMT 目录，再启动；也可双击 start_miniqmt_bridge.bat）；\n"
             "3. 下面填写该 Windows 机器的 **IP + 端口**，账户 ID 与 QMT 里一致；\n"
             "4. 保存后到「实时监测 → 量化交易」点「连接MiniQMT」探活，成功即已接通。\n\n"
             "未配置时本应用不会发起任何真实委托。"

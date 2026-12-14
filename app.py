@@ -260,7 +260,59 @@ st.markdown("""
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     
-    /* 响应式设计：手机端适配（窄屏下压缩留白、放大可点区域、表格横向滚动） */
+    /* ===================== 响应式：大屏 / 中屏 / 手机 ===================== */
+
+    /* 超大屏（≥1600px）：内容不再无限拉宽，居中留白，字号放大 */
+    @media (min-width: 1600px) {
+        .block-container {
+            max-width: 1560px;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            padding-left: 3rem !important;
+            padding-right: 3rem !important;
+        }
+        .nav-title { font-size: 2.15rem !important; }
+        .nav-subtitle { font-size: 1rem !important; }
+        .stTabs [data-baseweb="tab"] {
+            font-size: 1.05rem !important;
+            padding: 0 1.8rem !important;
+        }
+        [data-testid="stMetricValue"] { font-size: 2rem !important; }
+        [data-testid="stMetricLabel"] { font-size: 0.95rem !important; }
+    }
+
+    /* 中屏（769-1200px，平板 / 小笔记本）：收紧留白，避免横向溢出 */
+    @media (max-width: 1200px) and (min-width: 769px) {
+        .block-container { padding: 1.2rem 1.1rem 1.6rem !important; }
+        .top-nav { padding: 1.1rem 1.2rem !important; }
+        .nav-title { font-size: 1.55rem !important; }
+        .nav-subtitle { font-size: 0.85rem !important; }
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 0.7rem !important;
+            padding: 0.7rem 1rem !important;
+        }
+        .stTabs [data-baseweb="tab"] {
+            height: 50px !important;
+            font-size: 0.95rem !important;
+            padding: 0 1.1rem !important;
+        }
+        [data-testid="stMetricValue"] { font-size: 1.55rem !important; }
+    }
+
+    /* 平板竖屏 / 大手机（≤900px）：多列开始换行 */
+    @media (max-width: 900px) {
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 45% !important;
+            min-width: 45% !important;
+            width: auto !important;
+        }
+    }
+
+    /* 手机（≤768px）：压缩留白、放大可点区域、表格横向滚动 */
     @media (max-width: 768px) {
         .block-container {
             padding: 0.6rem 0.6rem 1.5rem !important;
@@ -325,18 +377,6 @@ st.markdown("""
             font-size: 0.72rem !important;
         }
 
-        /* 多列布局在窄屏自动换行，避免每列被压成一条线 */
-        [data-testid="stHorizontalBlock"] {
-            flex-wrap: wrap !important;
-            gap: 0.5rem !important;
-        }
-
-        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
-            flex: 1 1 45% !important;
-            min-width: 45% !important;
-            width: auto !important;
-        }
-
         /* 数据表、图表不撑破屏幕 */
         [data-testid="stDataFrame"], .stDataFrame {
             overflow-x: auto !important;
@@ -351,6 +391,34 @@ st.markdown("""
             padding: 0.6rem 0.7rem !important;
             font-size: 0.85rem !important;
         }
+    }
+
+    /* 小屏手机（≤480px）：进一步缩小，副标题收起避免换行 */
+    @media (max-width: 480px) {
+        .top-nav {
+            padding: 0.75rem 0.6rem !important;
+            margin-bottom: 0.8rem !important;
+        }
+        .nav-title {
+            font-size: 1.02rem !important;
+            line-height: 1.3 !important;
+        }
+        .nav-subtitle { display: none !important; }
+        h1 { font-size: 1.2rem !important; }
+        h2 { font-size: 1.05rem !important; }
+        h3 { font-size: 0.95rem !important; }
+        .stTabs [data-baseweb="tab"] {
+            height: 38px !important;
+            font-size: 0.76rem !important;
+            padding: 0 0.55rem !important;
+        }
+        [data-testid="stMetricValue"] { font-size: 1rem !important; }
+        [data-testid="stMetricLabel"] { font-size: 0.68rem !important; }
+        .stButton > button {
+            font-size: 0.85rem !important;
+            padding: 0.5rem 0.7rem !important;
+        }
+        .stAlert, .streamlit-expanderHeader { font-size: 0.8rem !important; }
     }
 </style>
 """, unsafe_allow_html=True)

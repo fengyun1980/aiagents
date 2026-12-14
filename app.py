@@ -285,6 +285,27 @@ def _app_var_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 
+def _iwencai_cookie_paths():
+    """问财 Cookie 文件候选路径，与 utils/iwencai_browser 保持一致。"""
+    return [
+        Path.cwd() / ".iwencai_cookie.txt",                      # 数据目录（可写）
+        Path(__file__).resolve().parent / ".iwencai_cookie.txt",  # 代码目录（只读兼容）
+    ]
+
+
+def _has_iwencai_cookie():
+    """是否已有可用的问财 Cookie：环境变量优先，其次 Cookie 文件。"""
+    if os.getenv("IWENCAI_COOKIE", "").strip():
+        return True
+    for path in _iwencai_cookie_paths():
+        try:
+            if path.exists() and len(path.read_text(encoding="utf-8", errors="ignore").strip()) > 20:
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def _missing_config_items():
     """配置自检：返回缺失项的中文说明，空列表表示配置齐全。"""
     missing = []
@@ -292,8 +313,8 @@ def _missing_config_items():
         missing.append(
             "**AI Key**：DEEPSEEK_API_KEY / ORCAROUTER_API_KEY / NVIDIA_API_KEY 至少配置一个"
         )
-    if not os.getenv("IWENCAI_COOKIE", "").strip():
-        missing.append("**IWENCAI_COOKIE**：问财 Cookie 未配置，问财相关选股功能会不可用")
+    if not _has_iwencai_cookie():
+        missing.append("**问财 Cookie**：IWENCAI_COOKIE 与 .iwencai_cookie.txt 均未配置，问财相关选股功能会不可用")
     return missing
 
 
@@ -307,8 +328,12 @@ def show_config_self_check():
         "**配置不完整，部分功能将无法使用**\n\n"
         f"{detail}\n\n"
         "请在 fnOS「应用设置 → 配置」中填写后保存（会自动重启应用生效），"
-        f"或编辑 `{os.path.join(_app_var_dir(), '.env')}` 后重启应用。"
+        "或进入应用内「⚙️ 环境配置」页填写；"
+        f"也可直接编辑 `{os.path.join(_app_var_dir(), '.env')}` 后重启应用。"
     )
+    if st.button("⚙️ 去配置", key="selfcheck_goto_config"):
+        st.session_state.show_config = True
+        st.rerun()
 
 
 def show_logs_panel():
@@ -2529,11 +2554,7 @@ def display_config_manager():
         """)
         
         # 检测已保存的问财登录状态：环境变量优先，其次查找 Cookie 文件
-        # 原生应用代码目录只读、工作目录是数据目录，两处都要找
-        cookie_paths = [
-            Path.cwd() / ".iwencai_cookie.txt",
-            Path(__file__).resolve().parent / ".iwencai_cookie.txt",
-        ]
+        cookie_paths = _iwencai_cookie_paths()
         # 保存时复用已存在的文件，否则写到可写的工作目录
         cookie_file = next((p for p in cookie_paths if p.exists()), cookie_paths[0])
         has_login_cookie = False

@@ -33,12 +33,16 @@ def safe_get(query, loop=True, **kwargs):
     """
     import pywencai
 
-    # 尝试1: 直接调用（快速路径）
-    result = _try_call(query, loop, **kwargs)
-    if result is not None:
-        return result
-
-    print(f"[pywencai] ⚠️ 直接接口调用受限，切换至问财浏览器实时引擎...")
+    # pywencai 生成 hexin-v token 时要调用系统 node；没有 node 就直接走浏览器引擎
+    has_node = node_available()
+    if has_node:
+        # 尝试1: 直接调用（快速路径）
+        result = _try_call(query, loop, **kwargs)
+        if result is not None:
+            return result
+        print(f"[pywencai] ⚠️ 直接接口调用受限，切换至问财浏览器实时引擎...")
+    else:
+        print("[pywencai] ⚠️ 未检测到 node 命令，pywencai 无法生成 hexin-v token，直接使用浏览器引擎...")
 
     # 尝试2: 直接使用现代 Chromium 引擎向问财发起查询（绕过旧接口403及老旧API限制）
     try:
@@ -48,26 +52,48 @@ def safe_get(query, loop=True, **kwargs):
             print(f"[pywencai] ✅ 浏览器引擎查询成功，共获取 {len(browser_df)} 条数据")
             return browser_df
     except Exception as e:
-        logger.debug(f"浏览器实时引擎查询异常: {e}")
+        print(f"[pywencai] ⚠️ 浏览器引擎异常: {type(e).__name__}: {e}")
 
-    # 尝试3: 用提取的浏览器 cookies 重试旧版 pywencai
-    try:
-        from utils.iwencai_browser import get_browser_cookies
-        cookie_str = get_browser_cookies()
-        if cookie_str:
-            kwargs_with_cookie = dict(kwargs)
-            kwargs_with_cookie['cookie'] = cookie_str
-            result = _try_call(query, loop, **kwargs_with_cookie)
-            if result is not None:
-                print(f"[pywencai] ✅ 会话重试成功，共获取 {len(result) if hasattr(result,'__len__') else '?'} 条数据")
-                return result
-    except Exception as e:
-        logger.debug(f"会话重试异常: {e}")
+    # 尝试3: 用提取的浏览器 cookies 重试旧版 pywencai（无 node 时这一步也跑不通，跳过）
+    if has_node:
+        try:
+            from utils.iwencai_browser import get_browser_cookies
+            cookie_str = get_browser_cookies()
+            if cookie_str:
+                kwargs_with_cookie = dict(kwargs)
+                kwargs_with_cookie['cookie'] = cookie_str
+                result = _try_call(query, loop, **kwargs_with_cookie)
+                if result is not None:
+                    print(f"[pywencai] ✅ 会话重试成功，共获取 {len(result) if hasattr(result,'__len__') else '?'} 条数据")
+                    return result
+        except Exception as e:
+            print(f"[pywencai] ⚠️ 会话重试异常: {type(e).__name__}: {e}")
 
     print(f"[pywencai] ❌ 查询未能获取到有效数据（可能为未登录、Cookie失效或涉及同花顺付费专享指标）")
-    print(f"[pywencai] 诊断: cookie_configured={cookie_configured()}")
+    print(f"[pywencai] 诊断: cookie_configured={cookie_configured()} node_available={has_node} "
+          f"browser_engine_ready={browser_engine_ready()}")
     print_login_guide()
     return None
+
+
+def node_available():
+    """pywencai 依赖系统 node 生成 hexin-v token，缺 node 时其请求必然失败。"""
+    import shutil
+    return shutil.which("node") is not None
+
+
+def browser_engine_ready():
+    """浏览器兜底引擎是否可用：playwright 已装且 Chromium 已下载。"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return False
+    try:
+        import os
+        with sync_playwright() as p:
+            return os.path.exists(p.chromium.executable_path)
+    except Exception:
+        return False
 
 
 def cookie_configured():
@@ -90,6 +116,10 @@ def cookie_configured():
 
 def failure_hint():
     """查询全部失败时给用户的可操作提示（各选股模块共用）。"""
+    if not node_available() and not browser_engine_ready():
+        return ("问财查询失败：系统缺少 Node.js（pywencai 需要它生成请求令牌），"
+                "浏览器兜底引擎 Chromium 也不可用。请先为系统安装 Node.js 后重启应用，"
+                "或重装本应用以补装 Chromium")
     if not cookie_configured():
         return ("问财接口需要登录：未检测到 Cookie。请打开「环境配置 → 同花顺问财 iwencai」，"
                 "粘贴浏览器 Cookie 保存后重试")

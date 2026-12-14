@@ -78,7 +78,7 @@ def get_browser_cookies(force_refresh=False):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        logger.warning("playwright 未安装，无法获取浏览器 cookies")
+        print("[iwencai] ⚠️ 未安装 playwright，无法获取浏览器 cookies")
         return ""
     
     try:
@@ -143,7 +143,7 @@ def query_wencai_browser(query: str, timeout_ms: int = 15000):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        logger.warning("未安装 playwright，无法使用浏览器选股")
+        print("[iwencai-browser] ⚠️ 未安装 playwright，无法使用浏览器选股")
         return None
 
     raw_cookies = get_browser_cookies()
@@ -228,5 +228,8 @@ def query_wencai_browser(query: str, timeout_ms: int = 15000):
 
     except Exception as e:
         print(f"[iwencai-browser] ❌ 浏览器选股执行异常: {e}")
+        if "Executable doesn't exist" in str(e) or "playwright install" in str(e):
+            print("[iwencai-browser] 💡 Chromium 未安装，请在应用 venv 中执行: "
+                  "python -m playwright install chromium")
         return None
 

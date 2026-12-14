@@ -53,12 +53,13 @@ put_env() {
 
 # 向导变量为空表示「保持原值」，便于配置向导做增量修改
 write_env() {
-    local old_deepseek old_orca old_nvidia old_model old_tushare
+    local old_deepseek old_orca old_nvidia old_model old_tushare old_iwencai
     old_deepseek=$(env_get DEEPSEEK_API_KEY)
     old_orca=$(env_get ORCAROUTER_API_KEY)
     old_nvidia=$(env_get NVIDIA_API_KEY)
     old_model=$(env_get DEFAULT_MODEL_NAME)
     old_tushare=$(env_get TUSHARE_TOKEN)
+    old_iwencai=$(env_get IWENCAI_COOKIE)
 
     : > "$ENV_FILE"
     put_env DEEPSEEK_API_KEY "${wizard_deepseek_api_key:-$old_deepseek}"
@@ -67,6 +68,7 @@ write_env() {
     put_env NVIDIA_API_KEY "${wizard_nvidia_api_key:-$old_nvidia}"
     put_env DEFAULT_MODEL_NAME "$(resolve_model "${wizard_default_model_name:-$old_model}")"
     put_env TUSHARE_TOKEN "${wizard_tushare_token:-$old_tushare}"
+    put_env IWENCAI_COOKIE "${wizard_iwencai_cookie:-$old_iwencai}"
     put_env TZ "Asia/Shanghai"
     chmod 600 "$ENV_FILE" 2>/dev/null || true
 }

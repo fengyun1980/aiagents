@@ -30,6 +30,11 @@
                 "type": "text",
                 "field": "wizard_tushare_token",
                 "label": "Tushare Token（可选，留空不修改）"
+            },
+            {
+                "type": "text",
+                "field": "wizard_iwencai_cookie",
+                "label": "同花顺问财 Cookie（选股功能需要，留空不修改）"
             }
         ]
     }

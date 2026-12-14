@@ -33,6 +33,8 @@ _COOKIE_TTL = 300  # 缓存时间（秒）
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 COOKIE_FILE = PROJECT_ROOT / ".iwencai_cookie.txt"
 PROFILE_DIR = PROJECT_ROOT / ".iwencai_profile"
+# 原生应用下代码目录只读、工作目录在数据目录，两处都要找
+COOKIE_CANDIDATES = [COOKIE_FILE, Path.cwd() / ".iwencai_cookie.txt"]
 
 
 def get_browser_cookies(force_refresh=False):
@@ -53,15 +55,18 @@ def get_browser_cookies(force_refresh=False):
         return env_cookie
 
     # 2. 读取本地 Cookie 保存文件
-    if not force_refresh and COOKIE_FILE.exists():
-        try:
-            saved_cookie = COOKIE_FILE.read_text(encoding="utf-8").strip()
-            if saved_cookie and len(saved_cookie) > 20:
-                _cookie_cache = saved_cookie
-                _cookie_time = time.time()
-                return saved_cookie
-        except Exception:
-            pass
+    if not force_refresh:
+        for _cookie_path in COOKIE_CANDIDATES:
+            if not _cookie_path.exists():
+                continue
+            try:
+                saved_cookie = _cookie_path.read_text(encoding="utf-8").strip()
+                if saved_cookie and len(saved_cookie) > 20:
+                    _cookie_cache = saved_cookie
+                    _cookie_time = time.time()
+                    return saved_cookie
+            except Exception:
+                continue
 
     # 3. 如果内存缓存还在有效期内，直接返回
     now = time.time()

@@ -29,7 +29,7 @@ st.set_page_config(
     page_title="复合多AI智能体股票团队分析系统",
     page_icon="📈",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 # 在侧边栏显示当前模型信息（统一使用.env配置）
@@ -260,14 +260,96 @@ st.markdown("""
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     
-    /* 响应式设计 */
+    /* 响应式设计：手机端适配（窄屏下压缩留白、放大可点区域、表格横向滚动） */
     @media (max-width: 768px) {
-        .nav-title {
-            font-size: 1.5rem;
+        .block-container {
+            padding: 0.6rem 0.6rem 1.5rem !important;
+            margin-top: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
         }
+
+        .top-nav {
+            padding: 0.9rem 0.8rem !important;
+            border-radius: 10px !important;
+            margin-bottom: 1rem !important;
+        }
+
+        .nav-title {
+            font-size: 1.15rem !important;
+            letter-spacing: 0 !important;
+            line-height: 1.35 !important;
+        }
+
+        .nav-subtitle {
+            font-size: 0.72rem !important;
+            margin-top: 0.3rem !important;
+        }
+
+        h1 { font-size: 1.35rem !important; }
+        h2 { font-size: 1.15rem !important; }
+        h3 { font-size: 1rem !important; }
+
+        /* 标签页可横向滑动，避免被挤成两行 */
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 0.4rem !important;
+            padding: 0.5rem !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+        }
+
         .stTabs [data-baseweb="tab"] {
-            font-size: 0.9rem;
-            padding: 0 1rem;
+            height: 42px !important;
+            font-size: 0.82rem !important;
+            padding: 0 0.75rem !important;
+            white-space: nowrap !important;
+        }
+
+        /* 侧边栏占屏 86%，避免遮住整屏 */
+        [data-testid="stSidebar"] {
+            width: 86vw !important;
+            min-width: 0 !important;
+        }
+
+        /* 按钮 / 指标卡更适合手指点按 */
+        .stButton > button {
+            padding: 0.55rem 1rem !important;
+            font-size: 0.9rem !important;
+        }
+
+        [data-testid="stMetricValue"] {
+            font-size: 1.15rem !important;
+        }
+
+        [data-testid="stMetricLabel"] {
+            font-size: 0.72rem !important;
+        }
+
+        /* 多列布局在窄屏自动换行，避免每列被压成一条线 */
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+        }
+
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 45% !important;
+            min-width: 45% !important;
+            width: auto !important;
+        }
+
+        /* 数据表、图表不撑破屏幕 */
+        [data-testid="stDataFrame"], .stDataFrame {
+            overflow-x: auto !important;
+        }
+
+        .js-plotly-plot, .plotly-graph-div {
+            width: 100% !important;
+        }
+
+        /* 提示框、展开面板压缩内边距 */
+        .stAlert, .streamlit-expanderHeader {
+            padding: 0.6rem 0.7rem !important;
+            font-size: 0.85rem !important;
         }
     }
 </style>

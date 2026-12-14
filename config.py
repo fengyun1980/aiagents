@@ -1,8 +1,27 @@
 import os
 from dotenv import load_dotenv
 
+
+def _load_dotenv():
+    """按优先级显式加载 .env，不依赖进程工作目录。
+
+    原生应用由启动脚本拉起，工作目录未必是配置文件所在目录；显式路径可以
+    避免「装了包却读不到配置」这类问题。
+    """
+    candidates = [
+        os.environ.get("AGENTSSTOCK_ENV", ""),
+        os.path.join(os.getcwd(), ".env"),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            load_dotenv(path, override=True)
+            return path
+    return None
+
+
 # 加载环境变量（override=True 强制覆盖已存在的环境变量）
-load_dotenv(override=True)
+_env_loaded = _load_dotenv()
 
 def reload_from_env():
     """重新从 .env / 环境变量刷新本模块的配置常量（issue #43）。
@@ -18,7 +37,7 @@ def reload_from_env():
     global TYPESAFE_TIMEOUT_SEC, JEV_MIN_CONFIDENCE, JEV_ALERT_MIN_CONFIDENCE
     global YDC_API_KEY, TUSHARE_TOKEN, MINIQMT_CONFIG, TDX_CONFIG
 
-    load_dotenv(override=True)
+    _load_dotenv()
 
     DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
     DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")

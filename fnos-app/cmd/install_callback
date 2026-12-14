@@ -115,7 +115,9 @@ fi
 [ "$REQ_HASH" != "$OLD_HASH" ] && NEED_INSTALL="true"
 
 if [ "$NEED_INSTALL" = "true" ]; then
-    PIP_ARGS=(--no-cache-dir --disable-pip-version-check --timeout 60 --retries 2)
+    # 缓存留在应用自己的目录：失败重装时不必重新下载
+    export PIP_CACHE_DIR="${APP_VAR}/.pipcache"
+    PIP_ARGS=(--disable-pip-version-check --timeout 60 --retries 2)
     if [ "$MODE" = "target" ]; then
         PIP_ARGS+=(--upgrade --target "$PYLIBS")
     fi

@@ -10,10 +10,27 @@ class DeepSeekClient:
         self.model = model or config.DEFAULT_MODEL_NAME
         self.api_key = api_key or config.DEEPSEEK_API_KEY
         self.base_url = base_url or config.DEEPSEEK_BASE_URL
-        self.client = openai.OpenAI(
-            api_key=self.api_key,
-            base_url=self.base_url
-        )
+        self._client = None
+
+    @property
+    def client(self):
+        """惰性创建 OpenAI 客户端。
+
+        未配置 API Key 时不在构造期抛异常：客户端在应用启动、模块导入阶段
+        就会被实例化，若此处直接抛错会导致整个页面打不开（原生应用未填 Key
+        的场景）。改为首次真正调用时再报错，让用户还能进页面去配置。
+        """
+        if self._client is None:
+            if not self.api_key:
+                raise RuntimeError(
+                    "未配置 API Key：请在应用的「设置 → 引擎与数据源」中填写 "
+                    "DeepSeek / OrcaRouter / NVIDIA API Key，然后重启应用。"
+                )
+            self._client = openai.OpenAI(
+                api_key=self.api_key,
+                base_url=self.base_url
+            )
+        return self._client
         
     def call_api(self, messages: List[Dict[str, str]], model: Optional[str] = None, 
                  temperature: float = 0.7, max_tokens: int = 2000) -> str:

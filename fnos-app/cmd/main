@@ -71,6 +71,8 @@ do_start() {
     local py_path="$APP_DEST"
     [ -d "$PYLIBS" ] && py_path="${py_path}:${PYLIBS}"
     export PYTHONPATH="$py_path"
+    # 显式告诉应用配置文件在哪，避免依赖工作目录
+    export AGENTSSTOCK_ENV="${APP_VAR}/.env"
 
     cd "$APP_VAR" || die "无法进入应用数据目录：${APP_VAR}"
 

@@ -558,6 +558,3 @@ class MainForceAnalyzer:
             print(f"📊 建议仓位: {rec.get('position', 'N/A')}")
             print(f"⏰ 投资周期: {rec.get('investment_period', 'N/A')}")
             print(f"{'='*80}\n")
-
-# 全局实例
-main_force_analyzer = MainForceAnalyzer()

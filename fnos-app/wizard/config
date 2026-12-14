@@ -8,27 +8,27 @@
             },
             {
                 "type": "password",
-                "field": "deepseek_api_key",
+                "field": "wizard_deepseek_api_key",
                 "label": "DeepSeek API Key（留空不修改）"
             },
             {
                 "type": "password",
-                "field": "orcarouter_api_key",
+                "field": "wizard_orcarouter_api_key",
                 "label": "OrcaRouter API Key（可选，留空不修改）"
             },
             {
                 "type": "password",
-                "field": "nvidia_api_key",
+                "field": "wizard_nvidia_api_key",
                 "label": "NVIDIA NIM API Key（可选，留空不修改）"
             },
             {
                 "type": "text",
-                "field": "default_model_name",
+                "field": "wizard_default_model_name",
                 "label": "默认模型（留空不修改）"
             },
             {
                 "type": "text",
-                "field": "tushare_token",
+                "field": "wizard_tushare_token",
                 "label": "Tushare Token（可选，留空不修改）"
             }
         ]

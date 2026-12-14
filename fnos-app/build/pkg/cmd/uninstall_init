@@ -1,8 +1,0 @@
-#!/bin/bash
-# 卸载前：停止进程，释放端口
-set -u
-
-. "$(cd "$(dirname "$0")" && pwd)/common.sh"
-
-"$CMD_DIR/main" stop >/dev/null 2>&1 || true
-exit 0

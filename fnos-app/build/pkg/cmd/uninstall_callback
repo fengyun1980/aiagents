@@ -1,9 +1,0 @@
-#!/bin/bash
-# 卸载后：按飞牛规则保留 var 目录（含分析数据库与 .env），便于重装后继续使用
-set -u
-
-. "$(cd "$(dirname "$0")" && pwd)/common.sh"
-
-mkdir -p "$LOG_DIR" 2>/dev/null
-echo "[uninstall] $(date '+%F %T') 已卸载，数据保留于 ${APP_VAR}" >> "${LOG_DIR}/install.log" 2>/dev/null
-exit 0

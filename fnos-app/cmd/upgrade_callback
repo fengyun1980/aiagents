@@ -1,0 +1,14 @@
+#!/bin/bash
+# 更新后：复用安装逻辑重建/校验依赖（requirements 未变时自动跳过）
+set -u
+
+. "$(cd "$(dirname "$0")" && pwd)/common.sh"
+
+# 沿用上次安装时选择的镜像源，避免升级后用户配置被重置
+if [ -z "${wizard_pip_index_url:-}" ] && [ -f "${APP_VAR}/.pip_index" ]; then
+    wizard_pip_index_url=$(cat "${APP_VAR}/.pip_index")
+    export wizard_pip_index_url
+fi
+
+"$CMD_DIR/install_callback"
+exit $?

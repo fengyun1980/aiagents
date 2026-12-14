@@ -1,0 +1,8 @@
+#!/bin/bash
+# 更新前：先停掉旧进程，避免文件被占用
+set -u
+
+. "$(cd "$(dirname "$0")" && pwd)/common.sh"
+
+"$CMD_DIR/main" stop >/dev/null 2>&1 || true
+exit 0

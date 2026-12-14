@@ -1,0 +1,11 @@
+#!/bin/bash
+# 配置后：写入 .env，运行中则重启生效
+set -u
+
+. "$(cd "$(dirname "$0")" && pwd)/common.sh"
+
+[ -d "$APP_VAR" ] || die "应用数据目录不存在，请重新安装应用。"
+
+write_env
+restart_if_running
+exit 0

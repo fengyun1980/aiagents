@@ -1,0 +1,4 @@
+#!/bin/bash
+# 配置前：无需额外准备
+set -u
+exit 0

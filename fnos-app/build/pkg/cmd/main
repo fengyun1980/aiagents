@@ -1,0 +1,151 @@
+#!/bin/bash
+# 应用启停与状态检查：原生进程方式，由 cmd/main 自行管理 Streamlit 进程
+set -u
+
+APP_NAME="${TRIM_APPNAME:-agentsstock}"
+APP_DEST="${TRIM_APPDEST:-/var/apps/${APP_NAME}/target}"
+APP_VAR="${TRIM_PKGVAR:-/var/apps/${APP_NAME}/var}"
+PORT="${TRIM_SERVICE_PORT:-8503}"
+LOG_DIR="${APP_VAR}/logs"
+LOG_FILE="${LOG_DIR}/streamlit.log"
+PID_FILE="${APP_VAR}/app.pid"
+PYLIBS="${APP_VAR}/pylibs"
+VENV_PY="${APP_VAR}/venv/bin/python"
+
+die() {
+    echo "$1" > "${TRIM_TEMP_LOGFILE:-/dev/stderr}"
+    exit 1
+}
+
+# 运行时 Python：优先使用安装期创建好的 venv，其次回退到系统解释器 + pylibs
+runtime_python() {
+    if [ -x "$VENV_PY" ]; then
+        echo "$VENV_PY"
+        return 0
+    fi
+    local c
+    for c in python3.13 python3.12 python3.11 python3.10 python3 python3.9; do
+        if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then
+            command -v "$c"
+            return 0
+        fi
+    done
+    for c in /usr/local/apps/@appcenter/python312/bin/python3 /var/apps/python312/target/bin/python3; do
+        if [ -x "$c" ] && "$c" -c 'import sys' >/dev/null 2>&1; then
+            echo "$c"
+            return 0
+        fi
+    done
+    return 1
+}
+
+port_open() {
+    (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null && { exec 3<&- ; return 0; }
+    return 1
+}
+
+read_pid() {
+    [ -f "$PID_FILE" ] || return 1
+    local pid
+    pid=$(tr -dc '0-9' < "$PID_FILE")
+    [ -n "$pid" ] || return 1
+    echo "$pid"
+}
+
+do_start() {
+    if port_open; then
+        die "端口 ${PORT} 已被占用，应用无法启动。请检查是否有其他程序占用了该端口。"
+    fi
+
+    local pybin
+    pybin=$(runtime_python) || die "未找到可用的 Python 解释器。请安装飞牛的 python 依赖应用，或在应用设置中重新执行安装。"
+    [ -f "$APP_DEST/app.py" ] || die "应用文件缺失：${APP_DEST}/app.py"
+
+    mkdir -p "$LOG_DIR" "${APP_VAR}/data"
+
+    # HOME 指向应用数据目录：Streamlit 配置、pip/pywencai 缓存都落在 var 下，升级不丢
+    export HOME="$APP_VAR"
+    export TZ=Asia/Shanghai
+    export PYTHONUNBUFFERED=1
+    export PYTHONDONTWRITEBYTECODE=1
+    local py_path="$APP_DEST"
+    [ -d "$PYLIBS" ] && py_path="${py_path}:${PYLIBS}"
+    export PYTHONPATH="$py_path"
+
+    cd "$APP_VAR" || die "无法进入应用数据目录：${APP_VAR}"
+
+    nohup "$pybin" -m streamlit run "$APP_DEST/app.py" \
+        --server.port "$PORT" \
+        --server.address 0.0.0.0 \
+        --server.headless true \
+        --server.fileWatcherType none \
+        --browser.gatherUsageStats false \
+        >> "$LOG_FILE" 2>&1 &
+
+    echo $! > "$PID_FILE"
+
+    # 等待端口就绪，最长 90 秒
+    local i=0 pid
+    pid=$(read_pid) || pid=""
+    while [ "$i" -lt 90 ]; do
+        sleep 1
+        if port_open; then
+            exit 0
+        fi
+        if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+            break
+        fi
+        i=$((i + 1))
+    done
+
+    [ -f "$LOG_FILE" ] && tail -n 30 "$LOG_FILE" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null
+    rm -f "$PID_FILE"
+    exit 1
+}
+
+do_stop() {
+    local pid
+    if pid=$(read_pid); then
+        kill "$pid" 2>/dev/null
+        local i=0
+        while [ "$i" -lt 20 ]; do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+            i=$((i + 1))
+        done
+        kill -9 "$pid" 2>/dev/null
+    fi
+    rm -f "$PID_FILE"
+    exit 0
+}
+
+do_status() {
+    local pid
+    if pid=$(read_pid); then
+        if kill -0 "$pid" 2>/dev/null && port_open; then
+            exit 0
+        fi
+    fi
+    rm -f "$PID_FILE"
+    exit 3
+}
+
+case "${1:-}" in
+    start)
+        do_start
+        ;;
+    stop)
+        do_stop
+        ;;
+    restart)
+        do_stop >/dev/null 2>&1
+        rm -f "$PID_FILE"
+        do_start
+        ;;
+    status)
+        do_status
+        ;;
+    *)
+        exit 1
+        ;;
+esac

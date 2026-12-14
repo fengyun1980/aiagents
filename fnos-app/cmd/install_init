@@ -1,0 +1,45 @@
+#!/bin/bash
+# 安装前检查：解释器、磁盘空间。失败信息写入 TRIM_TEMP_LOGFILE 由应用中心以弹窗展示
+set -u
+
+APP_NAME="${TRIM_APPNAME:-agentsstock}"
+APP_DEST="${TRIM_APPDEST:-/var/apps/${APP_NAME}/target}"
+APP_VAR="${TRIM_PKGVAR:-/var/apps/${APP_NAME}/var}"
+
+die() {
+    echo "$1" > "${TRIM_TEMP_LOGFILE:-/dev/stderr}"
+    exit 1
+}
+
+find_python() {
+    local c
+    for c in python3.13 python3.12 python3.11 python3.10 python3 python3.9; do
+        if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then
+            command -v "$c"
+            return 0
+        fi
+    done
+    for c in /usr/local/apps/@appcenter/python312/bin/python3 /var/apps/python312/target/bin/python3; do
+        if [ -x "$c" ] && "$c" -c 'import sys' >/dev/null 2>&1; then
+            echo "$c"
+            return 0
+        fi
+    done
+    return 1
+}
+
+PYBIN=$(find_python) || die "未检测到 Python 3.9 及以上版本。请先在应用中心安装飞牛的 Python 依赖应用（python312），或通过系统终端确认 python3 可用后重试。"
+
+"$PYBIN" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' \
+    || die "当前 Python 版本为 $("$PYBIN" -V 2>&1)，低于应用要求的 3.9。请安装 python312 后重试。"
+
+# 磁盘空间：依赖体积较大，至少预留 4GB
+CHECK_PATH="$APP_VAR"
+[ -d "$CHECK_PATH" ] || CHECK_PATH="/var"
+AVAIL_MB=$(df -Pm "$CHECK_PATH" 2>/dev/null | awk 'NR==2 {print $4}')
+if [ -n "${AVAIL_MB:-}" ] && [ "$AVAIL_MB" -lt 4096 ]; then
+    die "可用磁盘空间不足（剩余 ${AVAIL_MB}MB）。首次安装需要下载约 1GB 的 Python 依赖，请至少预留 4GB 空间。"
+fi
+
+mkdir -p "${APP_VAR}/logs" 2>/dev/null
+exit 0

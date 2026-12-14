@@ -1,0 +1,47 @@
+[
+    {
+        "stepTitle": "AI 引擎配置",
+        "items": [
+            {
+                "type": "tips",
+                "helpText": "本应用为六位 AI 分析师协作的股票分析系统，需要一个大模型 API Key 才能工作。请填写 DeepSeek API Key，或稍后在应用设置中填写 OrcaRouter / NVIDIA NIM 的 Key。"
+            },
+            {
+                "type": "password",
+                "field": "deepseek_api_key",
+                "label": "DeepSeek API Key",
+                "rules": {
+                    "required": true,
+                    "message": "请填写 DeepSeek API Key，否则 AI 分析无法运行"
+                }
+            },
+            {
+                "type": "text",
+                "field": "default_model_name",
+                "label": "默认模型",
+                "initValue": "deepseek-chat"
+            },
+            {
+                "type": "text",
+                "field": "pip_index_url",
+                "label": "pip 镜像源",
+                "initValue": "https://pypi.tuna.tsinghua.edu.cn/simple"
+            },
+            {
+                "type": "switch",
+                "field": "install_browser",
+                "label": "安装 Playwright 浏览器（问财网页类数据源，体积较大）",
+                "initValue": "false"
+            }
+        ]
+    },
+    {
+        "stepTitle": "安装说明",
+        "items": [
+            {
+                "type": "tips",
+                "helpText": "<strong>首次安装需要联网下载 Python 依赖（约 1GB），请耐心等待，安装期间请勿关闭页面。</strong><br>安装完成后应用监听 8503 端口，可从桌面图标或应用中心打开。<br>分析结果、盯盘记录与配置都保存在应用数据目录中，升级不会丢失。<br>本应用提供的分析内容仅供研究参考，不构成任何投资建议。"
+            }
+        ]
+    }
+]

@@ -32,33 +32,47 @@ def safe_get(query, loop=True, **kwargs):
         正常时返回 pywencai 结果，失败时返回 None
     """
     import pywencai
+    from utils import iwencai_browser
 
-    # pywencai 生成 hexin-v token 时要调用系统 node；没有 node 就直接走浏览器引擎
+    # 尝试1: 问财查询网关直连（只需 Cookie，不需要 node，也不需要 Chromium）
+    try:
+        gateway_df = iwencai_browser.query_wencai_http(query)
+        if gateway_df is not None and not gateway_df.empty:
+            return gateway_df
+    except Exception as e:
+        print(f"[pywencai] ⚠️ 网关通道异常: {type(e).__name__}: {e}")
+
+    # 网关已明确判定未登录 / Cookie 失效时，其余通道也拿不到数据，直接返回
+    gateway_error = iwencai_browser.LAST_ERROR
+    if gateway_error and ("401" in gateway_error or "Cookie" in gateway_error):
+        print(f"[pywencai] ⏭️ 跳过其余通道：{gateway_error}")
+        print_login_guide()
+        return None
+
+    # pywencai 生成 hexin-v token 时要调用系统 node；没有 node 就走浏览器引擎
     has_node = node_available()
     if has_node:
-        # 尝试1: 直接调用（快速路径）
+        # 尝试2: pywencai 直接调用
         result = _try_call(query, loop, **kwargs)
         if result is not None:
             return result
-        print(f"[pywencai] ⚠️ 直接接口调用受限，切换至问财浏览器实时引擎...")
+        print(f"[pywencai] ⚠️ pywencai 调用受限，切换至问财浏览器实时引擎...")
     else:
-        print("[pywencai] ⚠️ 未检测到 node 命令，pywencai 无法生成 hexin-v token，直接使用浏览器引擎...")
+        print("[pywencai] ⚠️ 未检测到 node 命令，pywencai 无法生成 hexin-v token，改用浏览器引擎...")
 
-    # 尝试2: 直接使用现代 Chromium 引擎向问财发起查询（绕过旧接口403及老旧API限制）
+    # 尝试3: 用 Chromium 打开结果页抓数据流
     try:
-        from utils.iwencai_browser import query_wencai_browser
-        browser_df = query_wencai_browser(query)
+        browser_df = iwencai_browser.query_wencai_browser(query)
         if browser_df is not None and not browser_df.empty:
             print(f"[pywencai] ✅ 浏览器引擎查询成功，共获取 {len(browser_df)} 条数据")
             return browser_df
     except Exception as e:
         print(f"[pywencai] ⚠️ 浏览器引擎异常: {type(e).__name__}: {e}")
 
-    # 尝试3: 用提取的浏览器 cookies 重试旧版 pywencai（无 node 时这一步也跑不通，跳过）
+    # 尝试4: 用提取的浏览器 cookies 重试 pywencai（无 node 时跑不通，跳过）
     if has_node:
         try:
-            from utils.iwencai_browser import get_browser_cookies
-            cookie_str = get_browser_cookies()
+            cookie_str = iwencai_browser.get_browser_cookies()
             if cookie_str:
                 kwargs_with_cookie = dict(kwargs)
                 kwargs_with_cookie['cookie'] = cookie_str
@@ -70,8 +84,8 @@ def safe_get(query, loop=True, **kwargs):
             print(f"[pywencai] ⚠️ 会话重试异常: {type(e).__name__}: {e}")
 
     print(f"[pywencai] ❌ 查询未能获取到有效数据（可能为未登录、Cookie失效或涉及同花顺付费专享指标）")
-    print(f"[pywencai] 诊断: cookie_configured={cookie_configured()} node_available={has_node} "
-          f"browser_engine_ready={browser_engine_ready()}")
+    print(f"[pywencai] 诊断: gateway_error={gateway_error!r} cookie_configured={cookie_configured()} "
+          f"node_available={has_node} browser_engine_ready={browser_engine_ready()}")
     print_login_guide()
     return None
 
@@ -116,15 +130,21 @@ def cookie_configured():
 
 def failure_hint():
     """查询全部失败时给用户的可操作提示（各选股模块共用）。"""
-    if not node_available() and not browser_engine_ready():
-        return ("问财查询失败：系统缺少 Node.js（pywencai 需要它生成请求令牌），"
-                "浏览器兜底引擎 Chromium 也不可用。请先为系统安装 Node.js 后重启应用，"
-                "或重装本应用以补装 Chromium")
+    try:
+        from utils.iwencai_browser import LAST_ERROR
+    except Exception:
+        LAST_ERROR = ""
     if not cookie_configured():
         return ("问财接口需要登录：未检测到 Cookie。请打开「环境配置 → 同花顺问财 iwencai」，"
                 "粘贴浏览器 Cookie 保存后重试")
-    return ("问财查询失败：Cookie 可能已失效或被风控限制。请重新获取 Cookie 后重试；"
-            "仍然失败请到侧边栏「运行日志」查看 [pywencai] / [iwencai-browser] 输出")
+    if LAST_ERROR:
+        return (f"问财查询失败：{LAST_ERROR}。请重新登录问财后更新 Cookie；"
+                "仍失败请到侧边栏「运行日志」查看 [iwencai] 输出")
+    if not node_available() and not browser_engine_ready():
+        return ("问财查询失败：网关未返回数据，系统也没有 Node.js / Chromium 兜底通道。"
+                "请到侧边栏「运行日志」查看 [iwencai] 输出定位原因")
+    return ("问财查询失败：网关未返回数据。请稍后重试；"
+            "仍然失败请到侧边栏「运行日志」查看 [iwencai] 输出")
 
 
 def print_login_guide():

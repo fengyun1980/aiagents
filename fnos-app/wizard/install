@@ -32,7 +32,7 @@
             {
                 "type": "switch",
                 "field": "wizard_install_browser",
-                "label": "安装 Playwright 浏览器（问财网页类数据源，体积较大）",
+                "label": "安装 Playwright 浏览器（可选兜底，约 150MB，通常不需要）",
                 "initValue": "false"
             }
         ]

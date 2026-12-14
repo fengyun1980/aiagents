@@ -147,7 +147,8 @@ else
     echo "[install] 依赖未变化，跳过安装" >> "$INSTALL_LOG"
 fi
 
-# 可选：Playwright 浏览器（问财网页类数据源需要）
+# 可选：Playwright 浏览器（仅在向导里勾选时安装，体积约 150MB）
+# 问财默认走 gateway/aime/stream-query 直连通道，不需要浏览器；Chromium 只作为兜底
 chromium_ready() {
     HOME="$APP_VAR" "$RUN_PY" -c '
 import os, sys
@@ -157,23 +158,23 @@ with sync_playwright() as p:
 ' >/dev/null 2>&1
 }
 
-# 系统没有 node 时，问财选股只能靠 Chromium，因此缺失时无条件补装
-if [ "$INSTALL_BROWSER" = "true" ] || ! chromium_ready; then
-    echo "[install] 安装 Playwright 浏览器" >> "$INSTALL_LOG"
-    FIRST_MIRROR=$(printf '%s\n' $MIRRORS | head -n 1)
-    "$RUN_PY" -m pip install --no-cache-dir --disable-pip-version-check \
-        -i "$FIRST_MIRROR" playwright >> "$INSTALL_LOG" 2>&1 || true
-    HOME="$APP_VAR" "$RUN_PY" -m playwright install chromium >> "$INSTALL_LOG" 2>&1 || \
-        HOME="$APP_VAR" PLAYWRIGHT_DOWNLOAD_HOST="https://npmmirror.com/mirrors/playwright" \
-        "$RUN_PY" -m playwright install chromium >> "$INSTALL_LOG" 2>&1 || true
-    # 记录 Chromium 是否真的可用：问财选股在无 node 时完全依赖它
+if [ "$INSTALL_BROWSER" = "true" ]; then
     if chromium_ready; then
-        echo "[install] Chromium 就绪" >> "$INSTALL_LOG"
+        echo "[install] Chromium 已就绪，跳过" >> "$INSTALL_LOG"
     else
-        echo "[install] ⚠️ Chromium 未就绪；系统若也没有 node，问财选股将不可用" >> "$INSTALL_LOG"
+        echo "[install] 安装 Playwright 浏览器" >> "$INSTALL_LOG"
+        FIRST_MIRROR=$(printf '%s\n' $MIRRORS | head -n 1)
+        "$RUN_PY" -m pip install --no-cache-dir --disable-pip-version-check \
+            -i "$FIRST_MIRROR" playwright >> "$INSTALL_LOG" 2>&1 || true
+        HOME="$APP_VAR" "$RUN_PY" -m playwright install chromium >> "$INSTALL_LOG" 2>&1 || \
+            HOME="$APP_VAR" PLAYWRIGHT_DOWNLOAD_HOST="https://npmmirror.com/mirrors/playwright" \
+            "$RUN_PY" -m playwright install chromium >> "$INSTALL_LOG" 2>&1 || true
+        if chromium_ready; then
+            echo "[install] Chromium 就绪" >> "$INSTALL_LOG"
+        else
+            echo "[install] ⚠️ Chromium 未就绪（问财仍可走网关通道，不影响使用）" >> "$INSTALL_LOG"
+        fi
     fi
-else
-    echo "[install] Chromium 已就绪，跳过" >> "$INSTALL_LOG"
 fi
 
 write_env

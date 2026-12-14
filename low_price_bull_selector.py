@@ -53,7 +53,8 @@ class LowPriceBullSelector:
                 "非科创板，"
                 "非创业板，"
                 "沪深A股，"
-                "成交额由小至大排名"
+                "成交额由小至大排名，"
+                "成交额"
             )
             
             print(f"\n查询语句: {query}")

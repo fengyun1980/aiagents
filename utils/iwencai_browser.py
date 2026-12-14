@@ -36,6 +36,128 @@ PROFILE_DIR = PROJECT_ROOT / ".iwencai_profile"
 # 原生应用下代码目录只读、工作目录在数据目录，两处都要找
 COOKIE_CANDIDATES = [COOKIE_FILE, Path.cwd() / ".iwencai_cookie.txt"]
 
+# 问财网页当前使用的查询网关（返回 SSE，含 result_page 数据行）
+GATEWAY_URL = "https://www.iwencai.com/gateway/aime/stream-query"
+# 最近一次网关请求失败原因，供上层拼装用户可读提示
+LAST_ERROR = ""
+
+
+def read_saved_cookie():
+    """只读取已保存的 Cookie（环境变量 / 本地文件），不会启动浏览器。"""
+    env_cookie = os.getenv("IWENCAI_COOKIE", "").strip()
+    if env_cookie:
+        return env_cookie
+    for path in COOKIE_CANDIDATES:
+        try:
+            if path.exists():
+                saved = path.read_text(encoding="utf-8", errors="ignore").strip()
+                if len(saved) > 20:
+                    return saved
+        except Exception:
+            continue
+    return ""
+
+
+def _parse_sse_answer(text: str):
+    """从 SSE 文本里抽出 result_page 组件的数据行。"""
+    import json
+
+    rows = []
+    for line in text.split("\n"):
+        line = line.strip()
+        if not line.startswith("data:"):
+            continue
+        try:
+            payload = json.loads(line[5:].strip())
+        except Exception:
+            continue
+        if payload.get("answer_path") != "other/openAnswer":
+            continue
+        components = payload.get("section", {}).get("result_page", {}).get("components", []) or []
+        for comp in components:
+            rows.extend(comp.get("data", {}).get("datas", []) or [])
+    return rows
+
+
+def query_wencai_http(query: str, perpage: int = 50, timeout: int = 30):
+    """直接请求问财查询网关，返回 DataFrame。
+
+    这是原生应用环境下的首选通道：只需 Cookie，不依赖系统 node（pywencai 需要）
+    也不需要 Chromium。官方旧接口 get-robot-data 目前对任何请求都 403，
+    网页端已改走 gateway/aime/stream-query。
+    """
+    global LAST_ERROR
+    import requests
+    import pandas as pd
+
+    LAST_ERROR = ""
+    cookie = read_saved_cookie()
+    if not cookie:
+        LAST_ERROR = "未配置问财 Cookie（问财要求登录后才能查询）"
+        print(f"[iwencai] ⚠️ {LAST_ERROR}")
+        return None
+
+    body = {
+        "question": query,
+        "default_fallback": False,
+        "input_type": "click",
+        "entity_info": {"device_type": "pc", "comefrom": None},
+        "source": "ths_iwencai_pc_xuangu",
+        "dialog_model": "CUSTOMER_AGENT",
+        "version": "3.4.1",
+        "agent_tools": [{"tool_id": "FinQuery", "tool_param": {"domain": "stock", "perpage": perpage}}],
+        "events": [{"event_type": "user_input", "event_name": "normal_agent", "content": {}}],
+        "add_info": {},
+        "agent_id": "MaSzyUwyyl",
+        "agent_name": "",
+    }
+    headers = {
+        "accept": "text/event-stream",
+        "content-type": "application/json",
+        "x-source": "ths_iwencai_pc_xuangu",
+        "origin": "https://www.iwencai.com",
+        "referer": "https://www.iwencai.com/screener/result",
+        "user-agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
+        ),
+        "cookie": cookie,
+    }
+
+    try:
+        resp = requests.post(GATEWAY_URL, json=body, headers=headers, timeout=(10, timeout))
+    except Exception as e:
+        LAST_ERROR = f"问财网关请求失败（{type(e).__name__}）"
+        print(f"[iwencai] ❌ {LAST_ERROR}: {e}")
+        return None
+
+    if resp.status_code == 401:
+        LAST_ERROR = "问财 Cookie 已失效（网关返回 401 未登录）"
+        print(f"[iwencai] ❌ {LAST_ERROR}")
+        return None
+    if resp.status_code != 200:
+        LAST_ERROR = f"问财网关返回 HTTP {resp.status_code}"
+        print(f"[iwencai] ❌ {LAST_ERROR}: {resp.text[:200]}")
+        return None
+
+    rows = _parse_sse_answer(resp.text)
+    if not rows:
+        LAST_ERROR = "问财网关未返回股票列表（可能无匹配结果或指标受限）"
+        print(f"[iwencai] ⚠️ {LAST_ERROR}")
+        return None
+
+    df = pd.DataFrame(rows)
+    # 网关的指标列名与 pywencai 不同（如「成交额[20261214]」「归母净利润同比增长率」），
+    # 补一份通用别名，避免界面显示 N/A
+    if "净利润同比增长率" not in df.columns and "归母净利润同比增长率" in df.columns:
+        df["净利润同比增长率"] = df["归母净利润同比增长率"]
+    if "成交额" not in df.columns:
+        amount_col = next((c for c in df.columns if "成交额" in str(c)), None)
+        if amount_col:
+            df["成交额"] = df[amount_col]
+    print(f"[iwencai] ✅ 网关接口查询成功，共 {len(df)} 条")
+    return df
+
 
 def get_browser_cookies(force_refresh=False):
     """

@@ -2833,11 +2833,13 @@ def display_config_manager():
 
     with tab3:
         st.markdown("### MiniQMT量化交易配置（可选）")
-        st.warning(
-            "**当前版本未实现真实交易，以下配置仅作预留。**\n\n"
-            "- 代码里 `xtquant` 的建连/下单调用仍是 TODO，开启后不会发出任何真实委托；\n"
-            "- MiniQMT 依赖迅投 QMT 交易终端，官方只支持 Windows；本应用运行在飞牛（Linux）上，无法直连券商；\n"
-            "- 若要真正落地，需要在 Windows 机器上跑 QMT 并加一个 HTTP 桥接服务，再由本应用调用。"
+        st.info(
+            "**接入方式：飞牛只做调用端，交易在 Windows 上执行。**\n\n"
+            "1. 在一台 Windows 机器上安装 QMT（券商版，开通 miniQMT 权限）并登录；\n"
+            "2. 在同一台机器运行桥接服务 `miniqmt_bridge.py`（随包提供，默认监听 58610）；\n"
+            "3. 下面填写该 Windows 机器的 **IP + 端口**，账户 ID 与 QMT 里一致；\n"
+            "4. 保存后到「实时监测 → 量化交易」点「连接MiniQMT」探活，成功即已接通。\n\n"
+            "未配置时本应用不会发起任何真实委托。"
         )
 
         # 启用开关

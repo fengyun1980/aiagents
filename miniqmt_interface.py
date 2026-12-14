@@ -49,41 +49,62 @@ class MiniQMTInterface:
         self.positions = {}  # 持仓信息
         self.orders = {}  # 订单信息
         self.enabled = self.config.get('enabled', False)
-        
+
+        # 桥接服务地址：Windows 上跑 QMT + bridge.py，本应用通过 HTTP 调用
+        host = self.config.get('host') or '127.0.0.1'
+        port = self.config.get('port') or 58610
+        self.base_url = f"http://{host}:{port}"
+        self.timeout = 6
+
+    def _request(self, method: str, path: str, payload: Dict = None):
+        """调用 Windows 桥接服务，返回 (成功, 数据或错误消息)。"""
+        import requests
+
+        url = f"{self.base_url}{path}"
+        try:
+            resp = requests.request(method, url, json=payload, timeout=self.timeout)
+        except Exception as e:
+            return False, f"无法连接桥接服务 {self.base_url}（{type(e).__name__}）"
+        if resp.status_code != 200:
+            return False, f"桥接服务返回 HTTP {resp.status_code}: {resp.text[:120]}"
+        try:
+            data = resp.json()
+        except Exception:
+            return False, f"桥接服务返回非 JSON：{resp.text[:120]}"
+        if isinstance(data, dict) and data.get('ok') is False:
+            return False, str(data.get('message') or data.get('error') or '桥接服务返回失败')
+        return True, data
+
     def connect(self, account_id: str = None) -> Tuple[bool, str]:
-        """
-        连接到MiniQMT
-        
-        Args:
-            account_id: 交易账户ID
-            
-        Returns:
-            (成功标志, 消息)
+        """连接 MiniQMT：探测 Windows 桥接服务是否在线。
+
+        本应用跑在飞牛（Linux），无法加载 xtquant，需要一台 Windows 机器
+        运行 QMT + bridge.py，这里只做 HTTP 探活。
         """
         try:
             self.account_id = account_id or self.config.get('account_id')
 
-            if not self.account_id:
-                return False, "账户ID未配置"
+            ok, data = self._request('GET', '/health')
+            if not ok:
+                self.connected = False
+                return False, f"{data}。请确认 Windows 已运行 QMT 与 bridge.py，且地址填写为 {self.base_url}"
 
-            # 说明：xtquant 的建连与下单均未实现（仅预留），这里不再返回假成功，
-            # 避免用户以为已经在自动交易。真实落地需在 Windows 上跑 QMT 并做桥接。
-            self.connected = False
-            return False, "MiniQMT 接口尚未实现（预留）。需要 Windows 上的 QMT 终端 + 桥接服务才能真实下单"
+            if isinstance(data, dict):
+                self.account_id = data.get('account_id') or self.account_id
+            if not self.account_id:
+                self.account_id = (data or {}).get('account_id') if isinstance(data, dict) else None
+
+            self.connected = True
+            return True, f"已连接 MiniQMT 桥接服务（{self.base_url}，账户 {self.account_id or '未知'}）"
 
         except Exception as e:
             self.connected = False
             return False, f"连接失败: {str(e)}"
-    
+
     def disconnect(self) -> bool:
         """断开连接"""
-        try:
-            # TODO: 实现断开连接逻辑
-            self.connected = False
-            return True
-        except Exception as e:
-            print(f"断开连接失败: {e}")
-            return False
+        self.connected = False
+        return True
     
     def is_connected(self) -> bool:
         """检查连接状态"""
@@ -102,17 +123,13 @@ class MiniQMTInterface:
                 'connected': False
             }
         
-        # TODO: 实现获取账户信息的逻辑
-        # 预留接口：从MiniQMT获取账户信息
-        return {
-            'account_id': self.account_id,
-            'total_assets': 0.0,  # 总资产
-            'available_cash': 0.0,  # 可用资金
-            'market_value': 0.0,  # 持仓市值
-            'frozen_cash': 0.0,  # 冻结资金
-            'profit_loss': 0.0,  # 盈亏
-            'connected': True
-        }
+        ok, data = self._request('GET', '/account')
+        if ok and isinstance(data, dict):
+            info = dict(data)
+            info.setdefault('account_id', self.account_id)
+            info['connected'] = True
+            return info
+        return {'error': str(data), 'connected': False}
     
     def get_positions(self) -> List[Dict]:
         """
@@ -124,11 +141,14 @@ class MiniQMTInterface:
         if not self.is_connected():
             return []
         
-        # TODO: 实现获取持仓的逻辑
-        # 预留接口：从MiniQMT获取持仓信息
-        # from xtquant import xttrader
-        # positions = xttrader.query_stock_positions(self.account_id)
-        
+        ok, data = self._request('GET', '/positions')
+        if ok and isinstance(data, dict):
+            positions = data.get('positions') or []
+            self.positions = {
+                p.get('symbol') or p.get('code'): p for p in positions if isinstance(p, dict)
+            }
+            return positions
+        print(f"[miniqmt] 获取持仓失败: {data}")
         return list(self.positions.values())
     
     def get_position(self, symbol: str) -> Optional[Dict]:
@@ -176,26 +196,20 @@ class MiniQMTInterface:
             return False, "限价单必须指定价格", ""
         
         try:
-            # TODO: 实现实际下单逻辑
-            # 预留接口：通过MiniQMT下单
-            # from xtquant import xttrader
-            # if action == TradeAction.BUY:
-            #     order_id = xttrader.order_stock(
-            #         self.account_id, symbol, 
-            #         xtconstant.STOCK_BUY, quantity, 
-            #         xtconstant.FIX_PRICE, price
-            #     )
-            # elif action == TradeAction.SELL:
-            #     order_id = xttrader.order_stock(
-            #         self.account_id, symbol, 
-            #         xtconstant.STOCK_SELL, quantity, 
-            #         xtconstant.FIX_PRICE, price
-            #     )
-            
-            # 模拟订单ID
-            order_id = f"ORD_{symbol}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
-            
-            # 记录订单
+            ok, data = self._request('POST', '/order', {
+                'symbol': symbol,
+                'action': action.value,
+                'quantity': int(quantity),
+                'price': price,
+                'order_type': order_type.value,
+            })
+            if not ok:
+                return False, f"下单失败: {data}", ""
+
+            order_id = str((data or {}).get('order_id', '')) if isinstance(data, dict) else ''
+            if not order_id:
+                return False, "桥接服务未返回委托号", ""
+
             self.orders[order_id] = {
                 'order_id': order_id,
                 'symbol': symbol,
@@ -206,9 +220,9 @@ class MiniQMTInterface:
                 'status': 'submitted',
                 'create_time': datetime.now().isoformat()
             }
-            
+
             return True, f"订单已提交: {order_id}", order_id
-            
+
         except Exception as e:
             return False, f"下单失败: {str(e)}", ""
     
@@ -226,17 +240,13 @@ class MiniQMTInterface:
             return False, "未连接到MiniQMT"
         
         try:
-            # TODO: 实现撤单逻辑
-            # 预留接口：通过MiniQMT撤单
-            # from xtquant import xttrader
-            # xttrader.cancel_order(self.account_id, order_id)
-            
+            ok, data = self._request('POST', '/cancel', {'order_id': order_id})
+            if not ok:
+                return False, f"撤单失败: {data}"
             if order_id in self.orders:
                 self.orders[order_id]['status'] = 'cancelled'
-                return True, f"订单 {order_id} 已撤销"
-            else:
-                return False, "订单不存在"
-                
+            return True, f"订单 {order_id} 已撤销"
+
         except Exception as e:
             return False, f"撤单失败: {str(e)}"
     
@@ -253,19 +263,30 @@ class MiniQMTInterface:
         if not self.is_connected():
             return None
         
-        # TODO: 实现查询订单状态逻辑
+        ok, data = self._request('GET', f'/orders?order_id={order_id}')
+        if ok and isinstance(data, dict):
+            orders = data.get('orders') or []
+            if orders:
+                self.orders[order_id] = orders[0]
+                return orders[0]
         return self.orders.get(order_id)
-    
+
     def get_all_orders(self) -> List[Dict]:
         """
         获取所有订单
-        
+
         Returns:
             订单列表
         """
         if not self.is_connected():
             return []
-        
+
+        ok, data = self._request('GET', '/orders')
+        if ok and isinstance(data, dict):
+            orders = data.get('orders') or []
+            for order in orders:
+                if isinstance(order, dict) and order.get('order_id'):
+                    self.orders[order['order_id']] = order
         return list(self.orders.values())
     
     def execute_strategy_signal(self, 

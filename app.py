@@ -306,6 +306,28 @@ def _has_iwencai_cookie():
     return False
 
 
+def _cookie_expiry_text(cookie_text):
+    """从 Cookie 的 sess_tk（JWT）里解析过期时间，提示何时需要重新粘贴。"""
+    import base64
+    import re
+    from datetime import datetime
+
+    match = re.search(r"sess_tk=([^;]+)", cookie_text or "")
+    if not match:
+        return ""
+    try:
+        payload = match.group(1).split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        data = json.loads(base64.urlsafe_b64decode(payload))
+        expire_at = datetime.fromtimestamp(int(data["exp"]))
+        days = (expire_at - datetime.now()).days
+        if days < 0:
+            return f"⚠️ Cookie 已于 {expire_at:%Y-%m-%d} 过期，请重新获取"
+        return f"Cookie 有效期至 {expire_at:%Y-%m-%d}（剩余 {days} 天），过期后再重新粘贴一次即可"
+    except Exception:
+        return ""
+
+
 def _missing_config_items():
     """配置自检：返回缺失项的中文说明，空列表表示配置齐全。"""
     missing = []
@@ -2612,6 +2634,10 @@ def display_config_manager():
 
         if has_login_cookie:
             st.success(f"✅ 问财登录状态有效（账号: **{cookie_user or '已授权用户'}**），选股策略已就绪可正常运行。")
+            expiry_text = _cookie_expiry_text(cookie_content)
+            if expiry_text:
+                st.caption(expiry_text)
+            st.caption(f"Cookie 已持久化保存（{cookie_file}），重启应用、升级安装包都不会丢失，无需每次输入。")
         else:
             st.warning("⚠️ 未检测到有效问财登录凭证。同花顺已限制未登录用户的选股请求，请按下方指引登录或配置 Cookie。")
 

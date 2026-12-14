@@ -61,19 +61,16 @@ class MiniQMTInterface:
             (成功标志, 消息)
         """
         try:
-            # TODO: 实现与MiniQMT的实际连接逻辑
             self.account_id = account_id or self.config.get('account_id')
-            
+
             if not self.account_id:
                 return False, "账户ID未配置"
-            
-            # 预留接口：连接MiniQMT
-            # from xtquant import xtdata
-            # xtdata.connect()
-            
-            self.connected = True
-            return True, f"已连接到账户 {self.account_id}"
-            
+
+            # 说明：xtquant 的建连与下单均未实现（仅预留），这里不再返回假成功，
+            # 避免用户以为已经在自动交易。真实落地需在 Windows 上跑 QMT 并做桥接。
+            self.connected = False
+            return False, "MiniQMT 接口尚未实现（预留）。需要 Windows 上的 QMT 终端 + 桥接服务才能真实下单"
+
         except Exception as e:
             self.connected = False
             return False, f"连接失败: {str(e)}"

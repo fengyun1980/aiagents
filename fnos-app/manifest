@@ -1,5 +1,5 @@
 appname=agentsstock
-version=1.1.0
+version=1.1.1
 display_name=AI 智能体股票分析
 desc=复合多 AI 智能体股票团队分析系统。技术面、基本面、资金面、风险管理、市场情绪、新闻六位 AI 分析师独立出报告，再由团队讨论会形成最终投资决策。<br><br>· 需要自备 DeepSeek / OrcaRouter / NVIDIA NIM 任一 API Key<br>· 首次安装会联网下载 Python 依赖，耗时较长<br>· 原生进程应用，不依赖 Docker<br>· 分析结果仅作参考，不构成投资建议
 source=thirdparty
@@ -21,4 +21,4 @@ ctl_stop=true
 desktop_uidir=ui
 desktop_applaunchname=agentsstock.main
 
-changelog=问财配置页显示 Cookie 有效期与保存位置，明确 Cookie 只需粘贴一次、过期前无需重复输入
+changelog=MiniQMT 配置页如实标注「预留未实现、不会真实下单」，去掉连接时的假成功提示

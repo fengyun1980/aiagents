@@ -1,8 +1,36 @@
 import os
 from dotenv import load_dotenv
 
+
+def _load_dotenv():
+    """按优先级显式加载 .env，不依赖进程工作目录（原生应用启动脚本会注入路径）。"""
+    candidates = [
+        os.environ.get("AGENTSSTOCK_ENV", ""),
+        os.path.join(os.getcwd(), ".env"),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            load_dotenv(path, override=True)
+            return path
+    return None
+
+
 # 加载环境变量（override=True 强制覆盖已存在的环境变量）
-load_dotenv(override=True)
+_env_loaded = _load_dotenv()
+
+# 服务商只认 deepseek-flash / deepseek-v4-pro，这里做历史别名兼容
+_MODEL_ALIASES = {
+    "deepseek-v4.1-flash": "deepseek-flash",
+    "deepseek-v4.1": "deepseek-v4-pro",
+    "deepseek-v4.1-pro": "deepseek-v4-pro",
+}
+
+
+def normalize_model_name(name):
+    """把历史/别名模型名换成服务商实际支持的名字。"""
+    return _MODEL_ALIASES.get((name or "").strip(), name)
+
 
 def reload_from_env():
     """重新从 .env / 环境变量刷新本模块的配置常量（issue #43）。
@@ -18,7 +46,7 @@ def reload_from_env():
     global TYPESAFE_TIMEOUT_SEC, JEV_MIN_CONFIDENCE, JEV_ALERT_MIN_CONFIDENCE
     global YDC_API_KEY, TUSHARE_TOKEN, MINIQMT_CONFIG, TDX_CONFIG
 
-    load_dotenv(override=True)
+    _load_dotenv()
 
     DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
     DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
@@ -30,10 +58,10 @@ def reload_from_env():
     NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
     NVIDIA_BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
 
-    DEFAULT_MODEL_NAME = os.getenv(
+    DEFAULT_MODEL_NAME = normalize_model_name(os.getenv(
         "DEFAULT_MODEL_NAME",
         ORCAROUTER_MODEL if ORCAROUTER_API_KEY else "deepseek-chat"
-    )
+    ))
 
     TYPESAFE_API_KEY = os.getenv("TYPESAFE_API_KEY", "")
     TYPESAFE_BASE_URL = os.getenv("TYPESAFE_BASE_URL", "https://api.typesafe.ai/v1")
@@ -72,10 +100,10 @@ NVIDIA_BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com
 
 # 默认AI模型名称（支持任何OpenAI兼容的模型）
 # 设置了 ORCAROUTER_API_KEY 时，默认模型自动落到 OrcaRouter 的配置模型
-DEFAULT_MODEL_NAME = os.getenv(
+DEFAULT_MODEL_NAME = normalize_model_name(os.getenv(
     "DEFAULT_MODEL_NAME",
     ORCAROUTER_MODEL if ORCAROUTER_API_KEY else "deepseek-chat"
-)
+))
 
 # TypeSafe Jev 结构化决策引擎配置（可选，设置了 TYPESAFE_API_KEY 后启用）
 # 文档：https://docs.typesafe.ai/introduction

@@ -423,6 +423,33 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+def _clear_page_flags():
+    """清除所有子页面标记，回到首页。"""
+    for key in list(st.session_state.keys()):
+        if str(key).startswith("show_"):
+            del st.session_state[key]
+
+
+def _render_page(name, render):
+    """统一渲染功能页：出错时把真实异常显示出来，避免「点了没反应」。"""
+    nav_col, _ = st.columns([1, 5])
+    with nav_col:
+        if st.button("← 返回首页", key=f"nav_back_{name}"):
+            _clear_page_flags()
+            st.rerun()
+    st.caption(f"📍 当前页面：{name}")
+    try:
+        render()
+    except Exception as exc:
+        import traceback
+
+        tb = traceback.format_exc()
+        print(f"[page] {name} 渲染失败: {tb}")
+        st.error(f"❌ {name} 页面加载失败：{type(exc).__name__}: {exc}")
+        with st.expander("查看详细堆栈（也可在侧边栏「运行日志」查看）"):
+            st.code(tb, language="text")
+
+
 def _app_var_dir():
     """应用数据目录：原生包下即 TRIM_PKGVAR（含 .env、logs、venv）。
 
@@ -884,45 +911,45 @@ def main():
 
     # 检查是否显示智策板块
     if 'show_sector_strategy' in st.session_state and st.session_state.show_sector_strategy:
-        display_sector_strategy()
+        _render_page("智策板块", display_sector_strategy)
         return
 
     # 检查是否显示智瞰龙虎
     if 'show_longhubang' in st.session_state and st.session_state.show_longhubang:
-        display_longhubang()
+        _render_page("智瞰龙虎", display_longhubang)
         return
 
     # 检查是否显示AI盯盘
     if 'show_smart_monitor' in st.session_state and st.session_state.show_smart_monitor:
-        smart_monitor_ui()
+        _render_page("AI盯盘", smart_monitor_ui)
         return
 
     # 检查是否显示持仓分析
     if 'show_portfolio' in st.session_state and st.session_state.show_portfolio:
         from portfolio_ui import display_portfolio_manager
-        display_portfolio_manager()
+        _render_page("持仓分析", display_portfolio_manager)
         return
 
     # 检查是否显示新闻流量监测
     if 'show_news_flow' in st.session_state and st.session_state.show_news_flow:
-        display_news_flow_monitor()
+        _render_page("新闻流量", display_news_flow_monitor)
         return
 
     # 检查是否显示宏观分析
     if 'show_macro_analysis' in st.session_state and st.session_state.show_macro_analysis:
         from macro_analysis_ui import display_macro_analysis
-        display_macro_analysis()
+        _render_page("宏观分析", display_macro_analysis)
         return
 
     # 检查是否显示宏观周期分析
     if 'show_macro_cycle' in st.session_state and st.session_state.show_macro_cycle:
         from macro_cycle_ui import display_macro_cycle
-        display_macro_cycle()
+        _render_page("宏观周期", display_macro_cycle)
         return
     
     # 检查是否显示环境配置
     if 'show_config' in st.session_state and st.session_state.show_config:
-        display_config_manager()
+        _render_page("环境配置", display_config_manager)
         return
 
     # 主界面

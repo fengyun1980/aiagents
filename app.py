@@ -7,6 +7,7 @@ from datetime import datetime
 import time
 import base64
 import os
+from pathlib import Path
 import config
 
 from stock_data import StockDataFetcher
@@ -2527,21 +2528,33 @@ def display_config_manager():
         请按以下步骤配置浏览器登录：
         """)
         
-        # 检测本地已保存的问财登录状态
-        cookie_file = Path(".iwencai_cookie.txt")
+        # 检测已保存的问财登录状态：环境变量优先，其次查找 Cookie 文件
+        # 原生应用代码目录只读、工作目录是数据目录，两处都要找
+        cookie_paths = [
+            Path.cwd() / ".iwencai_cookie.txt",
+            Path(__file__).resolve().parent / ".iwencai_cookie.txt",
+        ]
+        # 保存时复用已存在的文件，否则写到可写的工作目录
+        cookie_file = next((p for p in cookie_paths if p.exists()), cookie_paths[0])
         has_login_cookie = False
         cookie_user = ""
-        if cookie_file.exists():
-            try:
-                c_content = cookie_file.read_text(encoding="utf-8", errors="ignore")
-                if any(t in c_content for t in ["ticket", "user=", "escapename"]):
-                    has_login_cookie = True
-                    import re
-                    m = re.search(r'escapename=([^;]+)', c_content) or re.search(r'u_name=([^;]+)', c_content)
-                    if m:
-                        cookie_user = m.group(1)
-            except Exception:
-                pass
+        cookie_content = os.getenv("IWENCAI_COOKIE", "").strip()
+        if not cookie_content:
+            for _p in cookie_paths:
+                if not _p.exists():
+                    continue
+                try:
+                    cookie_content = _p.read_text(encoding="utf-8", errors="ignore")
+                except Exception:
+                    cookie_content = ""
+                if cookie_content:
+                    break
+        if cookie_content and any(t in cookie_content for t in ["ticket", "user=", "escapename"]):
+            has_login_cookie = True
+            import re
+            m = re.search(r'escapename=([^;]+)', cookie_content) or re.search(r'u_name=([^;]+)', cookie_content)
+            if m:
+                cookie_user = m.group(1)
 
         if has_login_cookie:
             st.success(f"✅ 问财登录状态有效（账号: **{cookie_user or '已授权用户'}**），选股策略已就绪可正常运行。")

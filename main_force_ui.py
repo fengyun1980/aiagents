@@ -335,6 +335,15 @@ def display_analysis_results(result: dict, analyzer):
     if analyzer and result:
         display_report_download_section(analyzer, result)
 
+def _display_value(value):
+    """把问财返回的列表/字典字段转成可展示的字符串（st.metric 只接受标量）。"""
+    if isinstance(value, (list, tuple)):
+        return " / ".join(str(v) for v in value) or 'N/A'
+    if isinstance(value, dict):
+        return " / ".join(f"{k}:{v}" for k, v in value.items()) or 'N/A'
+    return 'N/A' if value is None else value
+
+
 def display_recommendation_detail(rec: dict):
     """显示单个推荐股票的详细信息"""
 
@@ -367,12 +376,12 @@ def display_recommendation_detail(rec: dict):
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            st.metric("股票代码", stock_data.get('股票代码', 'N/A'))
+            st.metric("股票代码", _display_value(stock_data.get('股票代码', 'N/A')))
 
             # 显示行业
             industry_keys = [k for k in stock_data.keys() if '行业' in k]
             if industry_keys:
-                st.metric("所属行业", stock_data.get(industry_keys[0], 'N/A'))
+                st.metric("所属行业", _display_value(stock_data.get(industry_keys[0], 'N/A')))
 
         with col2:
             # 显示主力资金
@@ -382,7 +391,7 @@ def display_recommendation_detail(rec: dict):
                 if isinstance(fund_value, (int, float)):
                     st.metric("主力资金净流入", f"{fund_value/100000000:.2f}亿")
                 else:
-                    st.metric("主力资金净流入", str(fund_value))
+                    st.metric("主力资金净流入", _display_value(fund_value))
 
         with col3:
             # 显示涨跌幅
@@ -392,7 +401,7 @@ def display_recommendation_detail(rec: dict):
                 if isinstance(change_value, (int, float)):
                     st.metric("区间涨跌幅", f"{change_value:.2f}%")
                 else:
-                    st.metric("区间涨跌幅", str(change_value))
+                    st.metric("区间涨跌幅", _display_value(change_value))
 
         # 显示其他关键指标
         st.markdown("**其他关键指标：**")

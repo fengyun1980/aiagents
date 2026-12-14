@@ -6,12 +6,10 @@
 """
 
 import pandas as pd
-from utils.pywencai_helper import safe_get
+from utils.pywencai_helper import safe_get, failure_hint
 from datetime import datetime
 from typing import Tuple, Optional
 import time
-
-from utils.pywencai_helper import safe_get
 
 
 class LowPriceBullSelector:
@@ -65,7 +63,7 @@ class LowPriceBullSelector:
             result = safe_get(query=query, loop=True)
             
             if result is None:
-                return False, None, "问财接口返回None，请检查网络或稍后重试"
+                return False, None, failure_hint()
             
             # 转换为DataFrame
             df_result = self._convert_to_dataframe(result)

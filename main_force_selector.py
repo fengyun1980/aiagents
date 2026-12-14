@@ -11,7 +11,7 @@ import pywencai
 from datetime import datetime, timedelta
 from typing import Dict, List, Tuple
 import time
-from utils.pywencai_helper import safe_get
+from utils.pywencai_helper import safe_get, failure_hint
 
 class MainForceStockSelector:
     """主力选股类"""
@@ -108,8 +108,8 @@ class MainForceStockSelector:
                     time.sleep(2)  # 失败后等待2秒再试
                     continue
             
-            # 所有方案都失败
-            error_msg = "所有查询方案都失败了，请检查网络或稍后重试"
+            # 所有方案都失败：给出可操作的失败原因（缺 Cookie / Cookie 失效）
+            error_msg = failure_hint()
             print(f"\n❌ {error_msg}")
             return False, None, error_msg
         

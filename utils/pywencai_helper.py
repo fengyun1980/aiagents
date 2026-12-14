@@ -65,8 +65,36 @@ def safe_get(query, loop=True, **kwargs):
         logger.debug(f"会话重试异常: {e}")
 
     print(f"[pywencai] ❌ 查询未能获取到有效数据（可能为未登录、Cookie失效或涉及同花顺付费专享指标）")
+    print(f"[pywencai] 诊断: cookie_configured={cookie_configured()}")
     print_login_guide()
     return None
+
+
+def cookie_configured():
+    """是否已配置问财 Cookie（环境变量或本地文件），与 iwencai_browser 的读取顺序一致。"""
+    import os
+    if os.getenv("IWENCAI_COOKIE", "").strip():
+        return True
+    try:
+        from utils.iwencai_browser import COOKIE_CANDIDATES
+    except Exception:
+        return False
+    for path in COOKIE_CANDIDATES:
+        try:
+            if path.exists() and len(path.read_text(encoding="utf-8", errors="ignore").strip()) > 20:
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def failure_hint():
+    """查询全部失败时给用户的可操作提示（各选股模块共用）。"""
+    if not cookie_configured():
+        return ("问财接口需要登录：未检测到 Cookie。请打开「环境配置 → 同花顺问财 iwencai」，"
+                "粘贴浏览器 Cookie 保存后重试")
+    return ("问财查询失败：Cookie 可能已失效或被风控限制。请重新获取 Cookie 后重试；"
+            "仍然失败请到侧边栏「运行日志」查看 [pywencai] / [iwencai-browser] 输出")
 
 
 def print_login_guide():
@@ -98,8 +126,9 @@ def _try_call(query, loop=True, **kwargs):
         result = pywencai.get(query=query, loop=loop, **kwargs)
         return result
     except AttributeError as e:
-        logger.debug(f"pywencai 内部异常: {e}")
+        # 打印到 stdout：原生应用下会落到 streamlit.log，便于从「运行日志」排查
+        print(f"[pywencai] ⚠️ 接口返回结构异常（常见于 403/验证码）: {e}")
         return None
     except Exception as e:
-        logger.debug(f"pywencai 调用异常: {type(e).__name__}: {e}")
+        print(f"[pywencai] ⚠️ 调用异常: {type(e).__name__}: {e}")
         return None

@@ -1,5 +1,5 @@
 appname=agentsstock
-version=1.2.0
+version=1.2.1
 display_name=AI 智能体股票分析
 desc=复合多 AI 智能体股票团队分析系统。技术面、基本面、资金面、风险管理、市场情绪、新闻六位 AI 分析师独立出报告，再由团队讨论会形成最终投资决策。<br><br>· 需要自备 DeepSeek / OrcaRouter / NVIDIA NIM 任一 API Key<br>· 首次安装会联网下载 Python 依赖，耗时较长<br>· 原生进程应用，不依赖 Docker<br>· 分析结果仅作参考，不构成投资建议
 source=thirdparty
@@ -21,4 +21,4 @@ ctl_stop=true
 desktop_uidir=ui
 desktop_applaunchname=agentsstock.main
 
-changelog=模型列表新增 DeepSeek V4.1 Flash / V4.1，可在侧边栏「分析模型」直接切换
+changelog=智瞰龙虎新增「剔除创业板/科创板」开关（默认开启），TOP10 排名与批量深度分析同步过滤

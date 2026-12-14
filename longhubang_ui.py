@@ -333,7 +333,15 @@ def display_scoring_ranking(result):
     
     # 显示TOP10评分表格
     st.markdown("### 🥇 TOP10 综合评分排名")
-    
+
+    # 板块过滤：默认剔除创业板（300/301）与科创板（688/689），TOP10 与批量分析同步生效
+    exclude_growth = st.checkbox(
+        "剔除创业板 / 科创板股票",
+        value=True,
+        key="longhubang_exclude_growth",
+        help="创业板 300/301 开头、科创板 688/689 开头；勾选后只保留主板股票",
+    )
+
     # 兼容历史数据与类型统一，避免 Arrow 序列化错误
     if isinstance(scoring_df, list):
         scoring_df = pd.DataFrame(scoring_df)
@@ -347,6 +355,16 @@ def display_scoring_ranking(result):
     for col in text_cols:
         if col in scoring_df.columns:
             scoring_df[col] = scoring_df[col].astype(str)
+
+    if exclude_growth and '股票代码' in scoring_df.columns:
+        codes = scoring_df['股票代码'].astype(str).str.extract(r'(\d{6})')[0].fillna('')
+        keep_mask = ~codes.str.startswith(('300', '301', '688', '689'))
+        removed_count = len(scoring_df) - int(keep_mask.sum())
+        scoring_df = scoring_df[keep_mask].reset_index(drop=True)
+        if '排名' in scoring_df.columns:
+            scoring_df['排名'] = range(1, len(scoring_df) + 1)
+        if removed_count:
+            st.caption(f"已剔除 {removed_count} 只创业板/科创板股票，剩余 {len(scoring_df)} 只参与排名")
 
     top10_df = scoring_df.head(10).copy()
     if '排名' in top10_df.columns:

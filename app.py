@@ -388,16 +388,23 @@ def _restore_background_services():
     """应用进程启动时自动恢复后台服务。
 
     Streamlit 每次交互都会从头执行脚本，用 cache_resource 保证整个进程只执行一次：
-    这样开机/重启后监测服务、定时调度会自动恢复，而用户手动停止后不会被反复拉起。
+    这样开机/重启后监测服务、策略监控、定时调度都会自动恢复，用户手动停止后不会被反复拉起。
     """
     started = []
     try:
-        from monitor_db import monitor_db
-        if monitor_db.get_monitored_stocks() and not monitor_service.running:
+        if not monitor_service.running:
             monitor_service.start_monitoring()
             started.append("监测服务")
     except Exception as e:
         print(f"[monitor] 自动启动监测服务失败: {type(e).__name__}: {e}")
+
+    # 低价擒牛策略监控（策略监控中心）
+    try:
+        from low_price_bull_service import low_price_bull_service
+        if not low_price_bull_service.running and low_price_bull_service.start():
+            started.append("策略监控")
+    except Exception as e:
+        print(f"[monitor] 自动启动策略监控失败: {type(e).__name__}: {e}")
 
     # 定时调度：仅在用户界面里启用过（配置持久化在应用数据目录）时才恢复
     try:

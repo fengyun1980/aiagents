@@ -272,6 +272,69 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+def _app_var_dir():
+    """应用数据目录：原生包下即 TRIM_PKGVAR（含 .env、logs、venv）。
+
+    通过启动脚本注入的 AGENTSSTOCK_ENV 反推，避免猜路径；未注入时回退到
+    源码目录，方便本地调试。
+    """
+    env_path = os.environ.get("AGENTSSTOCK_ENV", "")
+    if env_path:
+        return os.path.dirname(os.path.abspath(env_path))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def _missing_config_items():
+    """配置自检：返回缺失项的中文说明，空列表表示配置齐全。"""
+    missing = []
+    if not (config.DEEPSEEK_API_KEY or config.ORCAROUTER_API_KEY or config.NVIDIA_API_KEY):
+        missing.append(
+            "**AI Key**：DEEPSEEK_API_KEY / ORCAROUTER_API_KEY / NVIDIA_API_KEY 至少配置一个"
+        )
+    if not os.getenv("IWENCAI_COOKIE", "").strip():
+        missing.append("**IWENCAI_COOKIE**：问财 Cookie 未配置，问财相关选股功能会不可用")
+    return missing
+
+
+def show_config_self_check():
+    """启动自检：缺配置就在页面顶部提示，而不是等点了分析才报错。"""
+    missing = _missing_config_items()
+    if not missing:
+        return
+    detail = "\n".join(f"- {item}" for item in missing)
+    st.warning(
+        "**配置不完整，部分功能将无法使用**\n\n"
+        f"{detail}\n\n"
+        "请在 fnOS「应用设置 → 配置」中填写后保存（会自动重启应用生效），"
+        f"或编辑 `{os.path.join(_app_var_dir(), '.env')}` 后重启应用。"
+    )
+
+
+def show_logs_panel():
+    """侧边栏日志面板：免 SSH 查看安装/运行日志。"""
+    log_dir = os.path.join(_app_var_dir(), "logs")
+    st.markdown("---")
+    st.markdown("### 📜 运行日志")
+    st.caption(f"目录：{log_dir}")
+    if st.button("🔄 刷新日志", width='stretch', key="nav_refresh_logs"):
+        st.rerun()
+    for title, filename in (("安装日志 install.log", "install.log"),
+                            ("运行日志 streamlit.log", "streamlit.log")):
+        path = os.path.join(log_dir, filename)
+        with st.expander(title, expanded=False):
+            if not os.path.isfile(path):
+                st.caption(f"未找到日志文件：{path}")
+                continue
+            try:
+                size_kb = os.path.getsize(path) / 1024
+                with open(path, "r", encoding="utf-8", errors="replace") as f:
+                    lines = f.readlines()[-200:]
+                st.caption(f"{size_kb:.1f} KB · 仅显示最后 {len(lines)} 行")
+                st.code("".join(lines) or "(文件为空)", language="text")
+            except Exception as e:
+                st.caption(f"读取失败：{e}")
+
+
 def main():
     # 顶部标题栏
     st.markdown("""
@@ -280,6 +343,9 @@ def main():
         <p class="nav-subtitle">基于DeepSeek的专业量化投资分析平台 | Multi-Agent Stock Analysis System</p>
     </div>
     """, unsafe_allow_html=True)
+
+    # 启动配置自检：缺 Key/Cookie 直接提示，避免点分析才报错
+    show_config_self_check()
 
     # 学习资源展示
     st.info("📺 **新手必看干货**：为了在股市长久生存，建议您观看 👉 [股票知识讲解合集](https://www.bilibili.com/video/BV1Y2FGzzEeS/) 和 [投资认知提升合集](https://www.bilibili.com/video/BV1ugBMBAEbW) 👈，相信会对您有很大帮助！")
@@ -535,6 +601,9 @@ def main():
             - 📚 [股票知识讲解合集](https://www.bilibili.com/video/BV1Y2FGzzEeS/)
             - 🧠 [投资认知提升合集](https://www.bilibili.com/video/BV1ugBMBAEbW)
             """)
+
+        # 日志查看（安装/运行日志），免 SSH 排查
+        show_logs_panel()
 
     # 检查是否显示历史记录
     if 'show_history' in st.session_state and st.session_state.show_history:

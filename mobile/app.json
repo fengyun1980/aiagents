@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "AI股票助手",
+    "slug": "agentsstock-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0f1220",
+    "assetBundlePatterns": ["**/*"],
+    "ios": { "supportsTablet": true },
+    "android": {
+      "package": "com.agentsstock.mobile",
+      "permissions": []
+    }
+  }
+}

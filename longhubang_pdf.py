@@ -9,6 +9,7 @@ from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from pdf_fonts import register_cjk_font, strip_emoji
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
 from datetime import datetime
 import os
@@ -23,32 +24,8 @@ class LonghubangPDFGenerator:
         self.setup_fonts()
         
     def setup_fonts(self):
-        """设置中文字体"""
-        try:
-            # 尝试注册常见的中文字体
-            font_paths = [
-                'C:/Windows/Fonts/msyh.ttc',  # 微软雅黑
-                'C:/Windows/Fonts/simsun.ttc',  # 宋体
-                'C:/Windows/Fonts/simhei.ttf',  # 黑体
-            ]
-            
-            for font_path in font_paths:
-                if os.path.exists(font_path):
-                    try:
-                        pdfmetrics.registerFont(TTFont('ChineseFont', font_path))
-                        self.chinese_font = 'ChineseFont'
-                        print(f"[PDF] 成功加载字体: {font_path}")
-                        return
-                    except:
-                        continue
-            
-            # 如果都失败，使用默认字体
-            self.chinese_font = 'Helvetica'
-            print("[PDF] 警告: 未找到中文字体，使用默认字体")
-            
-        except Exception as e:
-            print(f"[PDF] 字体设置失败: {e}")
-            self.chinese_font = 'Helvetica'
+        """设置中文字体：优先使用应用内置字体，Linux/Windows/macOS 通用"""
+        self.chinese_font = register_cjk_font()
     
     def generate_pdf(self, result_data: dict, output_path: str = None) -> str:
         """

@@ -17,6 +17,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from pdf_fonts import register_cjk_font, strip_emoji
 
 import logging
 
@@ -31,31 +32,8 @@ class NewsFlowPDFGenerator:
         self.styles = self._create_styles()
     
     def _register_chinese_fonts(self) -> str:
-        """注册中文字体"""
-        try:
-            if 'ChineseFont' in pdfmetrics.getRegisteredFontNames():
-                return 'ChineseFont'
-            
-            # 字体路径列表
-            font_paths = [
-                'C:/Windows/Fonts/simsun.ttc',
-                'C:/Windows/Fonts/simhei.ttf',
-                'C:/Windows/Fonts/msyh.ttc',
-                '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',
-                '/usr/share/fonts/truetype/wqy/wqy-microhei.ttc',
-            ]
-            
-            for font_path in font_paths:
-                if os.path.exists(font_path):
-                    try:
-                        pdfmetrics.registerFont(TTFont('ChineseFont', font_path))
-                        return 'ChineseFont'
-                    except:
-                        continue
-            
-            return 'Helvetica'
-        except:
-            return 'Helvetica'
+        """注册中文字体（内置字体优先，Linux/Windows/macOS 通用）"""
+        return register_cjk_font()
     
     def _create_styles(self) -> Dict:
         """创建PDF样式"""
@@ -241,7 +219,7 @@ class NewsFlowPDFGenerator:
         """构建分析概要"""
         content = []
         
-        content.append(Paragraph("📊 分析概要", self.styles['ChineseHeading']))
+        content.append(Paragraph(" 分析概要", self.styles['ChineseHeading']))
         
         trading_signals = result.get('trading_signals', {})
         ai_analysis = result.get('ai_analysis', {})
@@ -272,7 +250,7 @@ class NewsFlowPDFGenerator:
         """构建流量分析"""
         content = []
         
-        content.append(Paragraph("📈 流量分析", self.styles['ChineseHeading']))
+        content.append(Paragraph(" 流量分析", self.styles['ChineseHeading']))
         
         flow_data = result.get('flow_data', {})
         model_data = result.get('model_data', {})
@@ -315,7 +293,7 @@ class NewsFlowPDFGenerator:
         """构建AI分析结果"""
         content = []
         
-        content.append(Paragraph("🤖 AI智能分析", self.styles['ChineseHeading']))
+        content.append(Paragraph(" AI智能分析", self.styles['ChineseHeading']))
         
         ai_analysis = result.get('ai_analysis', {})
         if not ai_analysis:
@@ -375,7 +353,7 @@ class NewsFlowPDFGenerator:
         if not sector_analyses:
             return content
         
-        content.append(Paragraph("🎯 板块深度分析", self.styles['ChineseHeading']))
+        content.append(Paragraph(" 板块深度分析", self.styles['ChineseHeading']))
         content.append(Paragraph(
             f"共分析 {len(sector_analyses)} 个热门板块",
             self.styles['ChineseBody']
@@ -421,7 +399,7 @@ class NewsFlowPDFGenerator:
         if not recommended_stocks:
             return content
         
-        content.append(Paragraph("💰 AI选股推荐", self.styles['ChineseHeading']))
+        content.append(Paragraph(" AI选股推荐", self.styles['ChineseHeading']))
         
         # 股票推荐表格
         stock_table_data = [['代码', '名称', '板块', '风险', '推荐理由']]
@@ -459,7 +437,7 @@ class NewsFlowPDFGenerator:
         """构建风险提示"""
         content = []
         
-        content.append(Paragraph("⚠️ 风险提示", self.styles['ChineseHeading']))
+        content.append(Paragraph(" 风险提示", self.styles['ChineseHeading']))
         
         ai_analysis = result.get('ai_analysis', {})
         risk_assess = ai_analysis.get('risk_assess', {})

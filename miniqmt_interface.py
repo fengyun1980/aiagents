@@ -7,6 +7,8 @@ MiniQMT量化交易接口
 """
 
 import json
+import urllib.error
+import urllib.request
 from typing import Dict, List, Optional, Tuple
 from datetime import datetime
 from enum import Enum
@@ -49,44 +51,72 @@ class MiniQMTInterface:
         self.positions = {}  # 持仓信息
         self.orders = {}  # 订单信息
         self.enabled = self.config.get('enabled', False)
-        
+        # 桥接服务地址：Windows 上运行的 miniqmt_bridge.py（xtquant 只有 Windows 版）
+        host = self.config.get('host') or '127.0.0.1'
+        port = int(self.config.get('port') or 58610)
+        self.base_url = f"http://{host}:{port}"
+        self.timeout = float(self.config.get('timeout', 6))
+        self.last_error = ""
+
+    def _request(self, method: str, path: str, payload: Dict = None) -> Dict:
+        """调用 Windows 桥接服务的 JSON 接口，失败时返回 {'ok': False, 'error': ...}。"""
+        data = None
+        headers = {'Content-Type': 'application/json'}
+        if payload is not None:
+            data = json.dumps(payload).encode('utf-8')
+        req = urllib.request.Request(f"{self.base_url}{path}", data=data,
+                                     headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return json.loads(resp.read().decode('utf-8'))
+        except urllib.error.HTTPError as exc:
+            body = {}
+            try:
+                body = json.loads(exc.read().decode('utf-8'))
+            except Exception:
+                pass
+            return {'ok': False, 'error': body.get('error') or f"HTTP {exc.code}"}
+        except urllib.error.URLError as exc:
+            return {'ok': False, 'error': (
+                f"无法连接桥接服务 {self.base_url}（{exc.reason}）。"
+                f"请确认 Windows 已运行 miniqmt_bridge.py、端口 58610 已放行")}
+        except Exception as exc:
+            return {'ok': False, 'error': f"{type(exc).__name__}: {exc}"}
+
     def connect(self, account_id: str = None) -> Tuple[bool, str]:
         """
-        连接到MiniQMT
-        
+        连接到 MiniQMT（实际是连接 Windows 上的桥接服务）
+
         Args:
             account_id: 交易账户ID
-            
+
         Returns:
             (成功标志, 消息)
         """
-        try:
-            # TODO: 实现与MiniQMT的实际连接逻辑
-            self.account_id = account_id or self.config.get('account_id')
-            
-            if not self.account_id:
-                return False, "账户ID未配置"
-            
-            # 预留接口：连接MiniQMT
-            # from xtquant import xtdata
-            # xtdata.connect()
-            
-            self.connected = True
-            return True, f"已连接到账户 {self.account_id}"
-            
-        except Exception as e:
+        self.account_id = account_id or self.config.get('account_id') or self.account_id
+        if not self.account_id:
+            return False, "账户ID未配置（应用设置 → MiniQMT）"
+
+        health = self._request('GET', '/health')
+        if not health.get('ok'):
             self.connected = False
-            return False, f"连接失败: {str(e)}"
-    
+            self.last_error = health.get('error') or health.get('message') or '未知错误'
+            return False, f"连接失败：{self.last_error}"
+
+        bridge_account = str(health.get('account') or '')
+        if bridge_account and bridge_account != str(self.account_id):
+            self.connected = False
+            return False, (f"账户不一致：Windows 桥接服务登录的是 {bridge_account}，"
+                           f"当前配置是 {self.account_id}，请改成一致")
+
+        self.connected = True
+        self.last_error = ""
+        return True, f"已连接 MiniQMT 桥接服务（{self.base_url}，账户 {self.account_id}）"
+
     def disconnect(self) -> bool:
-        """断开连接"""
-        try:
-            # TODO: 实现断开连接逻辑
-            self.connected = False
-            return True
-        except Exception as e:
-            print(f"断开连接失败: {e}")
-            return False
+        """断开连接（只影响本端状态，桥接服务由 Windows 侧自行管理）"""
+        self.connected = False
+        return True
     
     def is_connected(self) -> bool:
         """检查连接状态"""
@@ -104,16 +134,18 @@ class MiniQMTInterface:
                 'error': '未连接到MiniQMT',
                 'connected': False
             }
-        
-        # TODO: 实现获取账户信息的逻辑
-        # 预留接口：从MiniQMT获取账户信息
+
+        data = self._request('GET', '/account')
+        if not data.get('ok'):
+            return {'error': data.get('error', '查询资产失败'), 'connected': True}
+
         return {
-            'account_id': self.account_id,
-            'total_assets': 0.0,  # 总资产
-            'available_cash': 0.0,  # 可用资金
-            'market_value': 0.0,  # 持仓市值
-            'frozen_cash': 0.0,  # 冻结资金
-            'profit_loss': 0.0,  # 盈亏
+            'account_id': data.get('account_id', self.account_id),
+            'total_assets': float(data.get('total_assets', 0) or 0),  # 总资产
+            'available_cash': float(data.get('available_cash', 0) or 0),  # 可用资金
+            'market_value': float(data.get('market_value', 0) or 0),  # 持仓市值
+            'frozen_cash': float(data.get('frozen_cash', 0) or 0),  # 冻结资金
+            'profit_loss': 0.0,  # 盈亏（由桥接端按成本价计算后再补）
             'connected': True
         }
     
@@ -126,13 +158,23 @@ class MiniQMTInterface:
         """
         if not self.is_connected():
             return []
-        
-        # TODO: 实现获取持仓的逻辑
-        # 预留接口：从MiniQMT获取持仓信息
-        # from xtquant import xttrader
-        # positions = xttrader.query_stock_positions(self.account_id)
-        
-        return list(self.positions.values())
+
+        data = self._request('GET', '/positions')
+        items = data.get('items', []) if data.get('ok') else []
+        self.positions = {}
+        result = []
+        for row in items:
+            symbol = row.get('symbol') or row.get('stock_code') or ''
+            info = {
+                'symbol': symbol,
+                'quantity': int(row.get('quantity', 0) or 0),
+                'available': int(row.get('available', 0) or 0),
+                'cost_price': float(row.get('cost_price', 0) or 0),
+                'market_value': float(row.get('market_value', 0) or 0),
+            }
+            self.positions[symbol] = info
+            result.append(info)
+        return result
     
     def get_position(self, symbol: str) -> Optional[Dict]:
         """
@@ -146,7 +188,9 @@ class MiniQMTInterface:
         """
         if not self.is_connected():
             return None
-        
+
+        if symbol not in self.positions:
+            self.get_positions()
         return self.positions.get(symbol)
     
     def place_order(self, 
@@ -179,26 +223,20 @@ class MiniQMTInterface:
             return False, "限价单必须指定价格", ""
         
         try:
-            # TODO: 实现实际下单逻辑
-            # 预留接口：通过MiniQMT下单
-            # from xtquant import xttrader
-            # if action == TradeAction.BUY:
-            #     order_id = xttrader.order_stock(
-            #         self.account_id, symbol, 
-            #         xtconstant.STOCK_BUY, quantity, 
-            #         xtconstant.FIX_PRICE, price
-            #     )
-            # elif action == TradeAction.SELL:
-            #     order_id = xttrader.order_stock(
-            #         self.account_id, symbol, 
-            #         xtconstant.STOCK_SELL, quantity, 
-            #         xtconstant.FIX_PRICE, price
-            #     )
-            
-            # 模拟订单ID
-            order_id = f"ORD_{symbol}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
-            
-            # 记录订单
+            # 通过 Windows 桥接服务真实下单：市价 → LATEST_PRICE，限价 → FIX_PRICE
+            price_type = 'limit' if order_type in (OrderType.LIMIT, OrderType.STOP_LIMIT) else 'market'
+            data = self._request('POST', '/order', {
+                'symbol': symbol,
+                'action': action.value,
+                'quantity': int(quantity),
+                'price': float(price or 0),
+                'price_type': price_type,
+            })
+
+            if not data.get('ok'):
+                return False, data.get('error', '下单失败'), ''
+
+            order_id = str(data.get('order_id', ''))
             self.orders[order_id] = {
                 'order_id': order_id,
                 'symbol': symbol,
@@ -209,9 +247,8 @@ class MiniQMTInterface:
                 'status': 'submitted',
                 'create_time': datetime.now().isoformat()
             }
-            
-            return True, f"订单已提交: {order_id}", order_id
-            
+            return True, data.get('message') or f"委托已提交，订单号 {order_id}", order_id
+
         except Exception as e:
             return False, f"下单失败: {str(e)}", ""
     
@@ -229,17 +266,12 @@ class MiniQMTInterface:
             return False, "未连接到MiniQMT"
         
         try:
-            # TODO: 实现撤单逻辑
-            # 预留接口：通过MiniQMT撤单
-            # from xtquant import xttrader
-            # xttrader.cancel_order(self.account_id, order_id)
-            
-            if order_id in self.orders:
-                self.orders[order_id]['status'] = 'cancelled'
-                return True, f"订单 {order_id} 已撤销"
-            else:
-                return False, "订单不存在"
-                
+            data = self._request('POST', '/cancel', {'order_id': order_id})
+            if data.get('ok'):
+                if order_id in self.orders:
+                    self.orders[order_id]['status'] = 'cancelled'
+                return True, data.get('message', f"订单 {order_id} 已撤销")
+            return False, data.get('error') or data.get('message') or '撤单失败'
         except Exception as e:
             return False, f"撤单失败: {str(e)}"
     
@@ -255,9 +287,11 @@ class MiniQMTInterface:
         """
         if not self.is_connected():
             return None
-        
-        # TODO: 实现查询订单状态逻辑
-        return self.orders.get(order_id)
+
+        for order in self.get_all_orders():
+            if str(order.get('order_id')) == str(order_id):
+                return order
+        return None
     
     def get_all_orders(self) -> List[Dict]:
         """
@@ -268,7 +302,23 @@ class MiniQMTInterface:
         """
         if not self.is_connected():
             return []
-        
+
+        data = self._request('GET', '/orders')
+        items = data.get('items', []) if data.get('ok') else []
+        for row in items:
+            order_id = str(row.get('order_id', ''))
+            if not order_id:
+                continue
+            self.orders[order_id] = {
+                'order_id': order_id,
+                'symbol': row.get('symbol', ''),
+                'action': row.get('action', ''),
+                'quantity': int(row.get('quantity', 0) or 0),
+                'traded': int(row.get('traded', 0) or 0),
+                'price': float(row.get('price', 0) or 0),
+                'status': row.get('status', ''),
+                'create_time': row.get('time', ''),
+            }
         return list(self.orders.values())
     
     def execute_strategy_signal(self, 
@@ -610,6 +660,8 @@ def get_miniqmt_status() -> Dict:
         'enabled': miniqmt.enabled,
         'connected': miniqmt.connected,
         'account_id': miniqmt.account_id,
-        'ready': miniqmt.is_connected()
+        'ready': miniqmt.is_connected(),
+        'bridge_url': miniqmt.base_url,
+        'last_error': miniqmt.last_error,
     }
 

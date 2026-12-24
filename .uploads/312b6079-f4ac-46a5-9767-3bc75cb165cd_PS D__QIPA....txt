@@ -1,0 +1,219 @@
+PS D:\QIPAI\Desktop> dir "D:\Program Files\quant-qmt-proxy" -Recurse -Depth 2 | Select-Object FullName, Length
+
+FullName                                                                                Length
+--------                                                                                ------
+D:\Program Files\quant-qmt-proxy\.venv
+D:\Program Files\quant-qmt-proxy\app
+D:\Program Files\quant-qmt-proxy\docs
+D:\Program Files\quant-qmt-proxy\generated
+D:\Program Files\quant-qmt-proxy\logs
+D:\Program Files\quant-qmt-proxy\proto
+D:\Program Files\quant-qmt-proxy\qmt_bridge
+D:\Program Files\quant-qmt-proxy\scripts
+D:\Program Files\quant-qmt-proxy\tests
+D:\Program Files\quant-qmt-proxy\.gitignore                                             868
+D:\Program Files\quant-qmt-proxy\config.local.example.yml                               1266
+D:\Program Files\quant-qmt-proxy\config.local.yml                                       597
+D:\Program Files\quant-qmt-proxy\config.test.local.example.yml                          591
+D:\Program Files\quant-qmt-proxy\config.yml                                             3072
+D:\Program Files\quant-qmt-proxy\env.example                                            684
+D:\Program Files\quant-qmt-proxy\LICENSE                                                1079
+D:\Program Files\quant-qmt-proxy\poetry.lock                                            169313
+D:\Program Files\quant-qmt-proxy\pyproject.toml                                         2078
+D:\Program Files\quant-qmt-proxy\pytest.ini                                             479
+D:\Program Files\quant-qmt-proxy\README.md                                              22081
+D:\Program Files\quant-qmt-proxy\requirements.txt                                       313
+D:\Program Files\quant-qmt-proxy\run.py                                                 2453
+D:\Program Files\quant-qmt-proxy\start.py                                               1950
+D:\Program Files\quant-qmt-proxy\start_prod.cmd                                         786
+D:\Program Files\quant-qmt-proxy\.venv\Include
+D:\Program Files\quant-qmt-proxy\.venv\Lib
+D:\Program Files\quant-qmt-proxy\.venv\Scripts
+D:\Program Files\quant-qmt-proxy\.venv\pyvenv.cfg                                       348
+D:\Program Files\quant-qmt-proxy\.venv\Lib\site-packages
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\__pycache__
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\activate                                 2206
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\activate.bat                             1015
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\Activate.ps1                             27975
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\bottle.exe                               108348
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\bottle.py                                181403
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\deactivate.bat                           393
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\dotenv.exe                               108355
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\f2py.exe                                 108359
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\fastapi.exe                              108353
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\httpx.exe                                108347
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\idna.exe                                 108350
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\normalizer.exe                           108376
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\numpy-config.exe                         108359
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\pip.exe                                  108414
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\pip3.12.exe                              108414
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\pip3.exe                                 108414
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\py.test.exe                              108374
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\pygmentize.exe                           108358
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\pytest.exe                               108374
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\python-grpc-tools-protoc.exe             108371
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\python.exe                               274424
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\pythonw.exe                              263400
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\tqdm.exe                                 108350
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\uvicorn.exe                              108354
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\watchfiles.exe                           108354
+D:\Program Files\quant-qmt-proxy\.venv\Scripts\websockets.exe                           108356
+D:\Program Files\quant-qmt-proxy\app\grpc_services
+D:\Program Files\quant-qmt-proxy\app\models
+D:\Program Files\quant-qmt-proxy\app\routers
+D:\Program Files\quant-qmt-proxy\app\services
+D:\Program Files\quant-qmt-proxy\app\utils
+D:\Program Files\quant-qmt-proxy\app\__pycache__
+D:\Program Files\quant-qmt-proxy\app\config.py                                          16764
+D:\Program Files\quant-qmt-proxy\app\dependencies.py                                    6468
+D:\Program Files\quant-qmt-proxy\app\grpc_client.py                                     6226
+D:\Program Files\quant-qmt-proxy\app\grpc_server.py                                     11926
+D:\Program Files\quant-qmt-proxy\app\main.py                                            4861
+D:\Program Files\quant-qmt-proxy\app\__init__.py                                        18
+D:\Program Files\quant-qmt-proxy\app\grpc_services\__pycache__
+D:\Program Files\quant-qmt-proxy\app\grpc_services\data_grpc_service.py                 16256
+D:\Program Files\quant-qmt-proxy\app\grpc_services\health_grpc_service.py               1721
+D:\Program Files\quant-qmt-proxy\app\grpc_services\trading_grpc_service.py              14197
+D:\Program Files\quant-qmt-proxy\app\grpc_services\__init__.py                          23
+D:\Program Files\quant-qmt-proxy\app\models\__pycache__
+D:\Program Files\quant-qmt-proxy\app\models\api_requests.py                             2532
+D:\Program Files\quant-qmt-proxy\app\models\data_models.py                              25498
+D:\Program Files\quant-qmt-proxy\app\models\trading_models.py                           3896
+D:\Program Files\quant-qmt-proxy\app\models\__init__.py                                 21
+D:\Program Files\quant-qmt-proxy\app\routers\__pycache__
+D:\Program Files\quant-qmt-proxy\app\routers\data.py                                    10301
+D:\Program Files\quant-qmt-proxy\app\routers\health.py                                  3060
+D:\Program Files\quant-qmt-proxy\app\routers\trading.py                                 5836
+D:\Program Files\quant-qmt-proxy\app\routers\websocket.py                               3546
+D:\Program Files\quant-qmt-proxy\app\routers\__init__.py                                18
+D:\Program Files\quant-qmt-proxy\app\services\__pycache__
+D:\Program Files\quant-qmt-proxy\app\services\contracts.py                              1676
+D:\Program Files\quant-qmt-proxy\app\services\embedded_trader_gateway.py                25371
+D:\Program Files\quant-qmt-proxy\app\services\market_data_service.py                    1842
+D:\Program Files\quant-qmt-proxy\app\services\named_pipe_transport.py                   14586
+D:\Program Files\quant-qmt-proxy\app\services\qmt_bridge_server.py                      52284
+D:\Program Files\quant-qmt-proxy\app\services\reference_data_service.py                 976
+D:\Program Files\quant-qmt-proxy\app\services\trading_event_hub.py                      5405
+D:\Program Files\quant-qmt-proxy\app\services\trading_session_manager.py                37358
+D:\Program Files\quant-qmt-proxy\app\services\ui_subscription_service.py                1459
+D:\Program Files\quant-qmt-proxy\app\services\xtdata_gateway.py                         35492
+D:\Program Files\quant-qmt-proxy\app\services\xtdata_subscription_hub.py                28090
+D:\Program Files\quant-qmt-proxy\app\services\xttrader_gateway.py                       7042
+D:\Program Files\quant-qmt-proxy\app\services\__init__.py                               21
+D:\Program Files\quant-qmt-proxy\app\utils\__pycache__
+D:\Program Files\quant-qmt-proxy\app\utils\exceptions.py                                4374
+D:\Program Files\quant-qmt-proxy\app\utils\helpers.py                                   3259
+D:\Program Files\quant-qmt-proxy\app\utils\logger.py                                    7836
+D:\Program Files\quant-qmt-proxy\app\utils\__init__.py                                  21
+D:\Program Files\quant-qmt-proxy\app\__pycache__\config.cpython-312.pyc                 21804
+D:\Program Files\quant-qmt-proxy\app\__pycache__\dependencies.cpython-312.pyc           7825
+D:\Program Files\quant-qmt-proxy\app\__pycache__\grpc_server.cpython-312.pyc            16598
+D:\Program Files\quant-qmt-proxy\app\__pycache__\main.cpython-312.pyc                   7987
+D:\Program Files\quant-qmt-proxy\app\__pycache__\__init__.cpython-312.pyc               145
+D:\Program Files\quant-qmt-proxy\docs\images
+D:\Program Files\quant-qmt-proxy\docs\images\pytest-136-passed.png                      131505
+D:\Program Files\quant-qmt-proxy\docs\images\qmt-bridge-running.png                     23124
+D:\Program Files\quant-qmt-proxy\docs\images\qmt-pipe-positions.png                     66288
+D:\Program Files\quant-qmt-proxy\docs\images\qmt-pipe-trades.png                        63883
+D:\Program Files\quant-qmt-proxy\docs\images\qmt-py36-setup.png                         41583
+D:\Program Files\quant-qmt-proxy\docs\images\swagger-ui.png                             70951
+D:\Program Files\quant-qmt-proxy\generated\__pycache__
+D:\Program Files\quant-qmt-proxy\generated\.gitattributes                               17
+D:\Program Files\quant-qmt-proxy\generated\common_pb2.py                                4278
+D:\Program Files\quant-qmt-proxy\generated\common_pb2.pyi                               5710
+D:\Program Files\quant-qmt-proxy\generated\common_pb2_grpc.py                           886
+D:\Program Files\quant-qmt-proxy\generated\data_pb2.py                                  15101
+D:\Program Files\quant-qmt-proxy\generated\data_pb2.pyi                                 22051
+D:\Program Files\quant-qmt-proxy\generated\data_pb2_grpc.py                             24127
+D:\Program Files\quant-qmt-proxy\generated\health_pb2.py                                1965
+D:\Program Files\quant-qmt-proxy\generated\health_pb2.pyi                               1202
+D:\Program Files\quant-qmt-proxy\generated\health_pb2_grpc.py                           3274
+D:\Program Files\quant-qmt-proxy\generated\trading_pb2.py                               12900
+D:\Program Files\quant-qmt-proxy\generated\trading_pb2.pyi                              19544
+D:\Program Files\quant-qmt-proxy\generated\trading_pb2_grpc.py                          19301
+D:\Program Files\quant-qmt-proxy\generated\__init__.py                                  0
+D:\Program Files\quant-qmt-proxy\generated\__pycache__\common_pb2.cpython-312.pyc       3618
+D:\Program Files\quant-qmt-proxy\generated\__pycache__\data_pb2.cpython-312.pyc         10980
+D:\Program Files\quant-qmt-proxy\generated\__pycache__\data_pb2_grpc.cpython-312.pyc    20023
+D:\Program Files\quant-qmt-proxy\generated\__pycache__\health_pb2.cpython-312.pyc       1992
+D:\Program Files\quant-qmt-proxy\generated\__pycache__\health_pb2_grpc.cpython-312.pyc  4202
+D:\Program Files\quant-qmt-proxy\generated\__pycache__\trading_pb2.cpython-312.pyc      9455
+D:\Program Files\quant-qmt-proxy\generated\__pycache__\trading_pb2_grpc.cpython-312.pyc 16313
+D:\Program Files\quant-qmt-proxy\generated\__pycache__\__init__.cpython-312.pyc         151
+D:\Program Files\quant-qmt-proxy\logs\app.log                                           36286
+D:\Program Files\quant-qmt-proxy\logs\error.log                                         0
+D:\Program Files\quant-qmt-proxy\logs\run_dev_console.log                               10014
+D:\Program Files\quant-qmt-proxy\proto\common.proto                                     1676
+D:\Program Files\quant-qmt-proxy\proto\data.proto                                       5986
+D:\Program Files\quant-qmt-proxy\proto\health.proto                                     386
+D:\Program Files\quant-qmt-proxy\proto\trading.proto                                    5522
+D:\Program Files\quant-qmt-proxy\qmt_bridge\__pycache__
+D:\Program Files\quant-qmt-proxy\qmt_bridge\qmt_bridge.py                               61585
+D:\Program Files\quant-qmt-proxy\qmt_bridge\qmt_bridge_lite.py                          63627
+D:\Program Files\quant-qmt-proxy\qmt_bridge\qmt_entry_stub.py                           2245
+D:\Program Files\quant-qmt-proxy\qmt_bridge\README.md                                   3058
+D:\Program Files\quant-qmt-proxy\qmt_bridge\__pycache__\qmt_bridge.cpython-312.pyc      80304
+D:\Program Files\quant-qmt-proxy\scripts\build_qmt_bridge_lite.py                       5072
+D:\Program Files\quant-qmt-proxy\scripts\generate_proto.py                              11824
+D:\Program Files\quant-qmt-proxy\tests\unit
+D:\Program Files\quant-qmt-proxy\tests\conftest.py                                      12547
+D:\Program Files\quant-qmt-proxy\tests\README.md                                        3317
+D:\Program Files\quant-qmt-proxy\tests\__init__.py                                      59
+D:\Program Files\quant-qmt-proxy\tests\unit\__pycache__
+D:\Program Files\quant-qmt-proxy\tests\unit\test_bootstrap_runtime.py                   14792
+D:\Program Files\quant-qmt-proxy\tests\unit\test_bugfix_regressions.py                  19014
+D:\Program Files\quant-qmt-proxy\tests\unit\test_data_subscription.py                   11348
+D:\Program Files\quant-qmt-proxy\tests\unit\test_embedded_bridge.py                     52106
+D:\Program Files\quant-qmt-proxy\tests\unit\test_grpc_api_interfaces.py                 15518
+D:\Program Files\quant-qmt-proxy\tests\unit\test_grpc_protocol.py                       5421
+D:\Program Files\quant-qmt-proxy\tests\unit\test_health_and_auth.py                     3985
+D:\Program Files\quant-qmt-proxy\tests\unit\test_interface_inventory.py                 2538
+D:\Program Files\quant-qmt-proxy\tests\unit\test_rest_api_interfaces.py                 13768
+D:\Program Files\quant-qmt-proxy\tests\unit\test_rest_websocket.py                      4528
+D:\Program Files\quant-qmt-proxy\tests\unit\test_trading_service.py                     17324
+D:\Program Files\quant-qmt-proxy\tests\unit\test_xtdata_gateway.py                      4626
+
+
+PS D:\QIPAI\Desktop> Get-Content "D:\Program Files\quant-qmt-proxy\README*" -ErrorAction SilentlyContinue -TotalCount 40
+
+# xtquant-proxy
+
+> **鑷磋阿涓庢€濊矾鏉ユ簮**锛氭湰椤圭洰瀹屾暣鐗?QMT 鐨?**`embedded_pipe`锛堢函鏍囧噯搴?`ctypes` Windows Named Pipe 鍛藉悕绠￠亾閫氫俊銆佹帶鍒?琛屾儏澶氶€氶亾鍒嗙涓庡崟鏂囦欢鑷寘鍚?Lite 妗ユ帴鍏ュ彛锛?* 鏋舵瀯鎬濊矾鍊熼壌鑷紑婧愰」鐩?**[CFQuant](https://cfquant.org/)**锛圙itHub 浠撳簱锛歔https://github.com/95ge/cfquant](https://github.com/95ge/cfquant)锛夛紝鐗规鑷磋阿锛佹湰浠撳簱鍦ㄦ鎬濊矾鍩虹涓婂疄鐜颁簡杞婚噺銆佺函鏍囧噯搴撱€侀浂杩涚▼娉ㄥ叆鐨勮法骞冲彴 gRPC / REST / WebSocket 閲忓寲浠ｇ悊灞傘€?
+> **寮€鍙戠姸鎬?*: `v0.1.0` 杩唬涓?| 宸插悓鏃跺吋瀹?**MiniQMT锛堟瀬绠€妯″紡锛?* 涓?**瀹屾暣鐗?QMT锛堟櫘閫氭ā寮忥級** 鈥斺€?鍗充娇鍒稿晢鏈紑閫?MiniQMT 鏉冮檺锛屼篃鍙€氳繃 `embedded_pipe` / `embedded_socket` / `embedded_file` 鍐呯疆妗ユ帴瀹屾垚琛屾儏鏌ヨ銆佸疄鏃惰闃呬笌鐪熷疄涓嬪崟/鎾ゅ崟锛涘澶栫粺涓€鎻愪緵 gRPC / REST / WebSocket 鍙?`mock / dev / prod` 涓夌幆澧冭兘鍔?
+> **鎺ㄨ崘浣跨敤 AI 鍔╂墜閮ㄧ讲鏈」鐩?*锛氬缓璁洿鎺ヤ娇鐢?Claude Code / Codex / Cursor / Antigravity 绛?AI 缂栫▼宸ュ叿鎷夊彇骞堕儴缃诧紝鍙渶鍙戦€佷笅闈㈣繖涓€鍙ヨ瘽鍗冲彲锛?>
+> ```text
+> 璇烽槄璇绘湰浠撳簱鐨?README.md 鍜?qmt_bridge/README.md锛屽府鎴戝湪褰撳墠 Windows 鐜閰嶇疆骞跺惎鍔?quant-qmt-proxy锛堟棤 MiniQMT 鏉冮檺鏃朵紭鍏堢敤 embedded_pipe + qmt_bridge_lite.py锛夛紝骞堕獙璇?/health/ 涓庡彧璇昏鎯呫€佽祫閲戞煡璇㈣繛閫氥€?> ```
+
+<div align="center">
+
+鍩轰簬 FastAPI銆乬RPC 鍜?WebSocket 鐨?QMT / xtquant 璺ㄥ钩鍙伴噺鍖栦唬鐞嗘湇鍔?
+**鏀寔 MiniQMT 涓庡畬鏁寸増 QMT 澶氬悗绔棤缂濆垏鎹紝绛栫暐绔紙Linux / macOS / Go / Python / AI Agent锛夐浂鏀瑰姩鎺ュ叆**
+
+[![Python](https://img.shields.io/badge/Python-3.10--3.13-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-green.svg)](https://fastapi.tiangolo.com/)
+[![gRPC](https://img.shields.io/badge/gRPC-1.76+-orange.svg)](https://grpc.io/)
+[![QMT](https://img.shields.io/badge/QMT-MiniQMT%20%26%20%E5%AE%8C%E6%95%B4%E7%89%88%20QMT-blueviolet.svg)](#瀹屾暣鐗?qmt-鎺ュ叆鏃犻渶-miniqmt-鏉冮檺)
+[![Tests](https://img.shields.io/badge/Tests-145%20passed-brightgreen.svg)](#娴嬭瘯)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+[鏍稿績鐗规€(#鏍稿績鐗规€? | [鏋舵瀯涓庡悗绔姣擼(#鏋舵瀯涓庡悗绔姣? | [杩戞湡娴嬭瘯涓庡睍绀篯(#杩戞湡娴嬭瘯涓庡睍绀? | [蹇€熷紑濮媇(#蹇€熷紑濮? | [瀹屾暣鐗?QMT 鎺ュ叆](#瀹屾暣鐗?qmt-鎺ュ叆鏃犻渶-miniqmt-鏉冮檺) | [鐜閰嶇疆](#鐜閰嶇疆) | [鎺ュ彛姒傝](#鎺ュ彛姒傝) | [娴嬭瘯](#娴嬭瘯)
+
+</div>
+
+## 鏍稿績鐗规€?
+- **澶氬悗绔棤缂濆垏鎹紙鏃?MiniQMT 鏉冮檺涔熻兘鐢級**锛氬悓鏃舵敮鎸佸師鐢?**MiniQMT锛坄xtquant`锛?* 涓?**瀹屾暣鐗?QMT锛坄embedded_pipe` / `embedded_socket` / `embedded_file`锛?*锛涙湭寮€閫?MiniQMT 鐧藉悕鍗曟椂锛屾帹鑽愮洿鎺ヤ娇鐢?**`embedded_pipe`**锛堢函鏍囧噯搴?`ctypes`/`kernel32` Windows Named Pipe锛岄浂 `pywin32`銆侀浂 TCP 绔彛銆侀浂鏂囦欢 I/O銆侀浂杩涚▼娉ㄥ叆锛夛紝鍚庣画寮€閫?MiniQMT 鍚庡彧闇€淇敼涓€琛岄厤缃垏鍥?`xtquant`锛?*绛栫暐绔浂鏀瑰姩**
+- **鎺у埗涓庤鎯呴€氶亾鍒嗙**锛歚embedded_pipe` 閲囩敤涓夋牴鍗曞悜鍛藉悕绠￠亾锛坄qmt_rx` 璇锋眰涓嬭銆乣qmt_tx` 鍝嶅簲涓庝氦鏄撳洖鎶ヤ笂琛屻€乣qmt_quote` 鐙珛琛屾儏鎺ㄩ€佷笂琛岋級+ 鏈夌晫鑳屽帇闃熷垪锛岄伩鍏嶅疄鏃惰鎯呴珮宄伴樆濉炰笅鍗曚笌鎾ゅ崟鍥炴墽锛涙敮鎸?Proxy 閲嶅惎鍚?QMT 绔绾ц嚜鍔ㄩ噸杩?- **鍗曟枃浠惰嚜鍖呭惈 Lite 閮ㄧ讲**锛氭彁渚?[scripts/build_qmt_bridge_lite.py](scripts/build_qmt_bridge_lite.py) 涓€閿敓鎴愬崟鏂囦欢鑷寘鍚剼鏈?[qmt_bridge/qmt_bridge_lite.py](qmt_bridge/qmt_bridge_lite.py)锛堢函 Python 3.6.8+ 鏍囧噯搴撱€佺函 ASCII 鍏煎 GBK/UTF-8锛夛紝涓嶄緷璧栧閮?`sys.path` 瀵煎叆鍗冲彲鐩存帴绮樿创杩?QMT 绛栫暐缂栬緫鍣?- **璺ㄥ钩鍙拌В鑰﹂儴缃?*锛氫唬鐞嗚繍琛屽湪 Windows锛堣创杩?QMT 瀹㈡埛绔級锛岀瓥鐣ユ湇鍔″彲閮ㄧ讲鍦ㄤ换鎰?Linux / macOS / Docker 鐜锛屼笉闄愯瑷€锛圥ython / Go / Rust / Node.js / 澶фā鍨?Agent锛夛紝缁熶竴閫氳繃 **gRPC銆丷EST銆乄ebSocket** 鎺ュ叆
+- **涓夌幆澧冨畨鍏ㄩ殧绂?*锛氬唴缃?`mock / dev / prod` 涓夌幆澧冧笌璐﹀彿鐧藉悕鍗曟牎楠岋紝`prod` 妯″紡榛樿绂佹鐪熷疄涓嬪崟锛堥渶鏄惧紡寮€鍚?`enable_prod_orders: true`锛?- **瀹屾暣浜ゆ槗涓庤鎯呰兘鍔?*锛氳鐩栬处鎴蜂細璇濄€佽祫閲戙€佹寔浠撱€佸鎵樸€佹垚浜ゃ€佷笅鍗曘€佹挙鍗曘€佷袱闃舵瀹炴椂浜ゆ槗浜嬩欢娴侊紝浠ュ強鍘嗗彶 K 绾裤€佸巻鍙?tick銆佷簲妗ｅ叏鎺ㄥ揩鐓с€佽储鍔℃暟鎹€佸悎绾﹁鎯呫€佷氦鏄撴棩鍘嗐€佹寚鏁版潈閲嶃€佹澘鍧楀垪琛ㄤ笌瀹炴椂琛屾儏璁㈤槄
+- **瀹屽鐨勮嚜鍔ㄥ寲娴嬭瘯鍩哄骇**锛氬唴缃?**145** 椤瑰崟鍏冩祴璇曚笌鍗忚鍥炲綊娴嬭瘯锛堣鐩?100% REST / gRPC / WebSocket 璺敱銆佺湡瀹?Win32 `kernel32` 鍛藉悕绠￠亾鍙婁笁浼犺緭鍐呯疆妗ユ帴绔埌绔摼璺級锛屾湭鎺ュ叆鐪熷疄 QMT 鍓嶅嵆鍙畬鎴愮粷澶у鏁伴獙璇?
+## 鏋舵瀯涓庡悗绔姣?
+```mermaid
+flowchart LR
+    Client["澶栭儴绛栫暐绔?(Linux / macOS / Go / Python / LLM)"]
+    Proxy["xtquant-proxy (Windows: gRPC :50051 / REST & WS :8000)"]
+    Mini["鍘熺敓 MiniQMT (backend: xtquant)"]
+    FullPipe["瀹屾暣鐗?QMT + qmt_bridge (backend: embedded_pipe)"]
+    FullSock["瀹屾暣鐗?QMT + qmt_bridge (backend: embedded_socket)"]
+    FullFile["瀹屾暣鐗?QMT + qmt_bridge (backend: embedded_file)"]
+    Broker["鍒稿晢鏌滃彴涓庤鎯呮簮"]
+
+PS D:\QIPAI\Desktop>
